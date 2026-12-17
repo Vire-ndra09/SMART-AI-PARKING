@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Vehicle Detection{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <span>AI Computer Vision Engine</span>
+            <span class="badge bg-danger fs-8">YOLOv8 + OpenCV</span>
+        </h2>
+        <p class="text-slate-400 mb-0 fs-7">
+            Deep-learning vehicle detection, spatial Intersection-over-Union (IoU) mapping, and automated bay occupancy classification.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end">
+        <div id="cvModelStatusBadge" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-slate-800 border border-slate-700 fs-8 font-mono">
+            <span class="status-pulse-dot bg-success"></span>
+            <span>Model: <strong class="text-info">Checking...</strong></span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="glass-card p-4 mb-4">
+            <h5 class="fs-6 fw-semibold text-white mb-3">
+                <i class="fa-solid fa-sliders text-primary me-2"></i>Inference Source &amp; Settings
+            </h5>
+
+            <ul class="nav nav-pills nav-fill mb-3 bg-slate-800 p-1 rounded-pill fs-8" id="inputTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active rounded-pill py-1" id="tabSample-tab" data-bs-toggle="pill" data-bs-target="#tabSample">
+                        Demo Samples
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link rounded-pill py-1" id="tabUploadImg-tab" data-bs-toggle="pill" data-bs-target="#tabUploadImg">
+                        Upload Image
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link rounded-pill py-1" id="tabUploadVid-tab" data-bs-toggle="pill" data-bs-target="#tabUploadVid">
+                        Upload Video
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="inputTabContent">
+                <div class="tab-pane fade show active" id="tabSample">
+                    <label class="form-label fs-8 text-slate-300">Select Benchmark Demonstration Scene:</label>
+                    <select id="selectSampleMedia" class="form-select form-select-sm bg-slate-900 border-slate-700 text-white mb-3">
+                        <option value="sample_parking_lot_day.jpg" data-type="image">Day Scene (Moderate Occupancy ~30%)</option>
+                        <option value="sample_parking_lot_busy.jpg" data-type="image">Busy Peak Scene (High Occupancy ~60%)</option>
+                        <option value="sample_parking_cctv.mp4" data-type="video">CCTV Surveillance Video (Moving Vehicle Entry)</option>
+                    </select>
+                </div>
+
+                <div class="tab-pane fade" id="tabUploadImg">
+                    <label class="form-label fs-8 text-slate-300">Upload Parking Lot Image (JPG/PNG):</label>
+                    <input type="file" id="fileUploadImage" class="form-control form-control-sm bg-slate-900 border-slate-700 text-white mb-3" accept="image/*">
+                </div>
+
+                <div class="tab-pane fade" id="tabUploadVid">
+                    <label class="form-label fs-8 text-slate-300">Upload CCTV Video (MP4/AVI/MKV):</label>
+                    <input type="file" id="fileUploadVideo" class="form-control form-control-sm bg-slate-900 border-slate-700 text-white mb-3" accept="video/*">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between fs-8 text-slate-400 mb-1">
+                    <span>Detection Confidence Threshold:</span>
+                    <strong id="labelConfidenceVal" class="text-white font-mono">0.35</strong>
+                </div>
+                <input type="range" class="form-range" id="rangeConfidence" min="0.10" max="0.90" step="0.05" value="0.35">
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" id="checkSyncDB" checked>
+                <label class="form-check-label fs-8 text-slate-300" for="checkSyncDB">
+                    Synchronize Live Parking Database with AI occupancy
+                </label>
+            </div>
+
+            <button id="btnRunInference" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 fw-semibold">
+                <i class="fa-solid fa-play"></i>
+                <span>Run Vision Inference</span>
+            </button>
+        </div>
+
+        <div class="glass-card p-4">
+            <h5 class="fs-6 fw-semibold text-white mb-3">
+                <i class="fa-solid fa-square-poll-vertical text-info me-2"></i>Inference Results Telemetry
+            </h5>
+
+            <div class="row g-2 text-center mb-3">
+                <div class="col-6">
+                    <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                        <div class="fs-8 text-slate-400 text-uppercase">Vehicles Found</div>
+                        <div class="fs-4 fw-bold text-white font-mono" id="valDetectionsCount">0</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                        <div class="fs-8 text-slate-400 text-uppercase">Avg Confidence</div>
+                        <div class="fs-4 fw-bold text-info font-mono" id="valAvgConfidence">0.0%</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                        <div class="fs-8 text-slate-400 text-uppercase">Occupied Bays</div>
+                        <div class="fs-4 fw-bold text-danger font-mono" id="valOccupiedBays">0</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                        <div class="fs-8 text-slate-400 text-uppercase">Vacant Bays</div>
+                        <div class="fs-4 fw-bold text-success font-mono" id="valVacantBays">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-2 rounded bg-slate-800 border border-slate-700 fs-8">
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Cars: <strong id="clsCarCount" class="text-white">0</strong></span>
+                    <span>Motorcycles: <strong id="clsMotoCount" class="text-white">0</strong></span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Trucks: <strong id="clsTruckCount" class="text-white">0</strong></span>
+                    <span>Buses: <strong id="clsBusCount" class="text-white">0</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fs-6 fw-semibold text-white mb-0">
+                    <i class="fa-solid fa-desktop text-success me-2"></i>Inference Visualization Canvas
+                </h5>
+                <div class="d-flex gap-2">
+                    <span class="badge bg-slate-800 text-slate-300 fs-8 font-mono" id="processingStatusTag">Ready</span>
+                    <a id="btnDownloadProcessed" href="#" download="annotated_lot.jpg" class="btn btn-outline-light btn-sm px-2 py-0 fs-8 d-none">
+                        <i class="fa-solid fa-download"></i> Save
+                    </a>
+                </div>
+            </div>
+
+            <div class="position-relative bg-dark rounded border border-slate-800 text-center p-1 overflow-hidden" style="min-height: 420px;">
+                <img id="processedImgOutput" src="/static/sample_media/sample_parking_lot_day.jpg" class="img-fluid rounded" alt="AI Parking Vision Output" style="max-height: 520px; object-fit: contain;">
+
+                <div id="cvLoadingOverlay" class="position-absolute top-0 start-0 w-100 h-100 bg-dark-glass d-none d-flex flex-column align-items-center justify-content-center">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+                    <h6 class="fw-bold text-white mb-1">Processing Neural Network Inference...</h6>
+                    <p class="fs-8 text-slate-400 mb-0 font-mono">Running YOLOv8 + OpenCV Slot Spatial IoU Mapping</p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center gap-4 mt-3 fs-8 text-slate-300">
+                <span class="d-flex align-items-center gap-1"><span class="badge bg-success">&nbsp;</span> <strong>GREEN:</strong> Vacant Bay</span>
+                <span class="d-flex align-items-center gap-1"><span class="badge bg-danger">&nbsp;</span> <strong>RED:</strong> Occupied Bay</span>
+                <span class="d-flex align-items-center gap-1"><span class="badge bg-primary">&nbsp;</span> <strong>BLUE:</strong> Reserved Bay</span>
+                <span class="d-flex align-items-center gap-1"><span class="badge bg-warning text-dark">&nbsp;</span> <strong>YELLOW:</strong> Maintenance</span>
+                <span class="d-flex align-items-center gap-1"><span class="badge" style="background-color: #ff00ff;">&nbsp;</span> <strong>MAGENTA BOX:</strong> AI Detected Vehicle</span>
+            </div>
+        </div>
+
+        <div id="videoKeyframesSection" class="glass-card p-4 mb-4 d-none">
+            <h5 class="fs-6 fw-semibold text-white mb-3">
+                <i class="fa-solid fa-film text-warning me-2"></i>Sequential Video Frame Analysis
+            </h5>
+            <div class="row g-2" id="keyframesRow"></div>
+        </div>
+
+        <div class="glass-card p-4">
+            <ul class="nav nav-tabs border-slate-700 mb-3 fs-8" id="detailTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active text-white" id="tabSlotsMap-tab" data-bs-toggle="tab" data-bs-target="#tabSlotsMap">
+                        <i class="fa-solid fa-th me-1"></i>Slot Occupancy Mapping (<span id="countSlotResults">22</span>)
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-white" id="tabVehiclesList-tab" data-bs-toggle="tab" data-bs-target="#tabVehiclesList">
+                        <i class="fa-solid fa-car me-1"></i>Detected Vehicles Telemetry (<span id="countVehicleDetections">0</span>)
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="detailTabContent">
+                <div class="tab-pane fade show active" id="tabSlotsMap">
+                    <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                        <table class="table table-dark table-hover table-sm align-middle fs-8 mb-0">
+                            <thead class="text-slate-400 border-slate-700 sticky-top bg-slate-900">
+                                <tr>
+                                    <th>Slot Code</th>
+                                    <th>Zone</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Vehicle Overlap IoU</th>
+                                    <th>Matched Entity</th>
+                                </tr>
+                            </thead>
+                            <tbody id="slotResultsTableBody">
+                                <tr><td colspan="6" class="text-center text-slate-500 py-3">Run vision inference to populate mapping</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tabVehiclesList">
+                    <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                        <table class="table table-dark table-hover table-sm align-middle fs-8 mb-0">
+                            <thead class="text-slate-400 border-slate-700 sticky-top bg-slate-900">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Class</th>
+                                    <th>Confidence</th>
+                                    <th>Bounding Box [X1, Y1, X2, Y2]</th>
+                                    <th>Detector Engine</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehicleDetectionsTableBody">
+                                <tr><td colspan="5" class="text-center text-slate-500 py-3">No vehicles detected yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cv_detector.js') }}"></script>
+{% endblock %}

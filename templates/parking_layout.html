@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Parking Layout & Slot Management{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <span>Parking Layout &amp; Slot Guidance Grid</span>
+            <span class="badge bg-success fs-8">MODULE 3</span>
+        </h2>
+        <p class="text-slate-400 mb-0 fs-7">
+            Interactive digital twin of parking bays, zone topologies, vehicle spatial coordinates, and live occupancy telemetry.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end d-flex justify-content-md-end gap-2 flex-wrap">
+        <button id="btnReloadLayout" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2 px-3">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Refresh State</span>
+        </button>
+        <button id="btnTriggerScan" class="btn btn-primary btn-sm d-flex align-items-center gap-2 px-3">
+            <i class="fa-solid fa-camera"></i>
+            <span>Scan with Camera AI</span>
+        </button>
+    </div>
+</div>
+
+<div class="glass-card p-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-1" id="filterButtonGroup">
+            <span class="fs-8 text-slate-400 me-2 fw-semibold text-uppercase">Filters:</span>
+            <button class="btn btn-sm btn-primary rounded-pill px-3 py-1 fs-8 filter-btn active" data-filter="ALL">All Bays (<span id="countAll">22</span>)</button>
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 fs-8 filter-btn" data-filter="AVAILABLE">Available</button>
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 fs-8 filter-btn" data-filter="OCCUPIED">Occupied</button>
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 fs-8 filter-btn" data-filter="EV">EV Bays</button>
+            <button class="btn btn-sm btn-outline-light rounded-pill px-3 py-1 fs-8 filter-btn" data-filter="ACCESSIBLE">Accessible</button>
+        </div>
+        <div class="d-flex align-items-center gap-3 fs-8 text-slate-300">
+            <span class="d-flex align-items-center gap-1"><span class="badge bg-success">&nbsp;</span> Available</span>
+            <span class="d-flex align-items-center gap-1"><span class="badge bg-danger">&nbsp;</span> Occupied</span>
+            <span class="d-flex align-items-center gap-1"><span class="badge bg-primary">&nbsp;</span> Reserved</span>
+            <span class="d-flex align-items-center gap-1"><span class="badge bg-warning text-dark">&nbsp;</span> Maintenance</span>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fs-6 fw-semibold text-white mb-0">
+            <i class="fa-solid fa-map text-warning me-2"></i>Parking Lot Digital Twin (Interactive Map)
+        </h5>
+        <span class="badge bg-slate-800 text-slate-300 fs-8 font-mono">Click any slot to inspect or override</span>
+    </div>
+
+    <div class="border border-slate-800 rounded bg-slate-950 p-2 position-relative overflow-auto" style="min-height: 480px;">
+        <svg id="svgParkingLot" viewBox="0 0 1320 700" width="100%" height="520" style="background-color: #0b1120; border-radius: 8px;">
+            <defs>
+                <pattern id="gatePattern" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="5" height="10" fill="#f97316"/>
+                    <rect x="5" width="5" height="10" fill="#1e293b"/>
+                </pattern>
+            </defs>
+
+            <rect x="30" y="270" width="1260" height="150" fill="#1e293b" rx="8"/>
+            <line x1="60" y1="345" x2="1270" y2="345" stroke="#facc15" stroke-width="3" stroke-dasharray="25, 20"/>
+
+            <path d="M 220 315 L 340 315 M 325 305 L 340 315 L 325 325" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M 960 375 L 840 375 M 855 365 L 840 375 L 855 385" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+            <rect x="10" y="270" width="30" height="150" fill="url(#gatePattern)" rx="4"/>
+            <text x="25" y="340" fill="#ffffff" font-size="12" font-family="'JetBrains Mono', monospace" font-weight="bold" transform="rotate(-90 25 340)" text-anchor="middle">GATE ENTRANCE</text>
+
+            <rect x="50" y="50" width="660" height="35" fill="rgba(59, 130, 246, 0.15)" stroke="#3b82f6" stroke-width="1" rx="6"/>
+            <text x="65" y="73" fill="#60a5fa" font-size="14" font-weight="bold">ZONE A: ENTRANCE WING (6m - 18m)</text>
+
+            <rect x="730" y="50" width="530" height="35" fill="rgba(168, 85, 247, 0.15)" stroke="#a855f7" stroke-width="1" rx="6"/>
+            <text x="745" y="73" fill="#c084fc" font-size="14" font-weight="bold">ZONE B: CENTRAL WING (22m - 29m)</text>
+
+            <rect x="50" y="615" width="660" height="35" fill="rgba(100, 116, 139, 0.15)" stroke="#64748b" stroke-width="1" rx="6"/>
+            <text x="65" y="638" fill="#94a3b8" font-size="14" font-weight="bold">ZONE C: WEST DECK &amp; VIP (30m - 40m)</text>
+
+            <rect x="730" y="615" width="440" height="35" fill="rgba(16, 185, 129, 0.15)" stroke="#10b981" stroke-width="1" rx="6"/>
+            <text x="745" y="638" fill="#34d399" font-size="14" font-weight="bold">ZONE EV: ECO CHARGING BAY (18m - 25m)</text>
+
+            <g id="svgSlotsGroup"></g>
+        </svg>
+    </div>
+</div>
+
+<div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fs-6 fw-semibold text-white mb-0">
+            <i class="fa-solid fa-list-check text-info me-2"></i>Parking Bay Management Registry
+        </h5>
+        <div class="input-group input-group-sm" style="max-width: 260px;">
+            <span class="input-group-text bg-slate-800 border-slate-700 text-slate-400"><i class="fa-solid fa-search"></i></span>
+            <input type="text" id="inputSearchSlot" class="form-control bg-slate-900 border-slate-700 text-white" placeholder="Search slot ID or Plate...">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover table-sm align-middle fs-8 mb-0">
+            <thead class="text-slate-400 border-slate-700">
+                <tr>
+                    <th>Slot ID</th>
+                    <th>Zone</th>
+                    <th>Category</th>
+                    <th>Distance</th>
+                    <th>Status</th>
+                    <th>Current Vehicle</th>
+                    <th>Vehicle Type</th>
+                    <th>Last Status Change</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="slotTableBody">
+                <tr><td colspan="9" class="text-center text-slate-500 py-3">Loading parking inventory...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="slotModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-slate-900 text-white border border-slate-700">
+            <div class="modal-header border-slate-800">
+                <h5 class="modal-title fs-6">
+                    <i class="fa-solid fa-sliders text-primary me-2"></i>Configure Slot: <strong id="modalSlotCode" class="text-info font-mono">--</strong>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body fs-8 text-slate-300">
+                <input type="hidden" id="modalHiddenSlotCode">
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label text-slate-400">Zone Topology:</label>
+                        <div id="modalSlotZone" class="fw-semibold text-white font-mono">--</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-slate-400">Bay Category:</label>
+                        <div id="modalSlotType" class="fw-semibold text-white font-mono">--</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-slate-400">Distance from Entrance:</label>
+                        <div id="modalSlotDist" class="fw-semibold text-white font-mono">--</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-slate-400">Spatial Coordinates:</label>
+                        <div id="modalSlotCoords" class="fw-semibold text-slate-400 font-mono">--</div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-800">
+
+                <div class="mb-3">
+                    <label class="form-label text-slate-300 fw-semibold">Override Status:</label>
+                    <select id="modalSelectStatus" class="form-select form-select-sm bg-slate-800 border-slate-700 text-white">
+                        <option value="AVAILABLE">AVAILABLE (Green)</option>
+                        <option value="OCCUPIED">OCCUPIED (Red)</option>
+                        <option value="RESERVED">RESERVED (Blue)</option>
+                        <option value="MAINTENANCE">TEMPORARILY UNAVAILABLE / MAINTENANCE (Yellow)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-slate-300">Assigned Vehicle Plate (Optional):</label>
+                    <input type="text" id="modalInputPlate" class="form-control form-control-sm bg-slate-800 border-slate-700 text-white font-mono" placeholder="e.g. DL-01-AB-1234">
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label text-slate-300">Vehicle Type:</label>
+                    <select id="modalSelectVehicleType" class="form-select form-select-sm bg-slate-800 border-slate-700 text-white">
+                        <option value="CAR">CAR</option>
+                        <option value="EV">EV</option>
+                        <option value="MOTORCYCLE">MOTORCYCLE</option>
+                        <option value="TRUCK">TRUCK</option>
+                        <option value="ACCESSIBLE">ACCESSIBLE</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-slate-800">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSaveSlotChanges">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/parking_map.js') }}"></script>
+{% endblock %}

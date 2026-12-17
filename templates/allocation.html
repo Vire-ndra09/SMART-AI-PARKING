@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Dynamic Space Allocation Algorithm{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-8">
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <span>Dynamic Parking Space Allocation Engine</span>
+            <span class="badge bg-warning text-dark fs-8">CORE MODULE 4</span>
+        </h2>
+        <p class="text-slate-400 mb-0 fs-7">
+            Multi-objective optimization algorithm balancing walking distance, real-time zone congestion, and prioritized vehicle requirements.
+        </p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <span class="badge bg-slate-800 border border-slate-700 text-slate-300 fs-8 font-mono px-3 py-2">
+            Objective: Minimize Weighted Cost Score
+        </span>
+    </div>
+</div>
+
+<div class="glass-card p-4 mb-4 border-warning-subtle">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-7">
+            <h5 class="fs-6 fw-semibold text-warning mb-2">
+                <i class="fa-solid fa-square-root-variable me-2"></i>Algorithmic Optimization Model
+            </h5>
+            <div class="p-3 rounded bg-slate-950 border border-slate-800 font-mono text-center fs-6 text-white mb-2 shadow-inner">
+                <span class="text-info fw-bold">Slot Score</span> =
+                (<span class="text-primary">W<sub>1</sub></span> &times; Distance) +
+                (<span class="text-info">W<sub>2</sub></span> &times; Congestion) +
+                (<span class="text-warning">W<sub>3</sub></span> &times; Priority Penalty)
+            </div>
+            <p class="fs-8 text-slate-400 mb-0">
+                The allocation engine evaluates all currently available slots, penalizes zone congestion and vehicle category incompatibilities, and deterministically allocates the slot with the <strong>lowest valid score</strong>.
+            </p>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="p-3 rounded bg-slate-900 border border-slate-800 fs-8">
+                <div class="fw-semibold text-slate-300 mb-2">Algorithm Weight Calibration:</div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between text-slate-400 mb-1">
+                        <span>W1 (Entrance Distance Weight):</span>
+                        <strong id="valW1" class="text-primary font-mono">0.45</strong>
+                    </div>
+                    <input type="range" class="form-range" id="sliderW1" min="0.10" max="0.80" step="0.05" value="0.45">
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between text-slate-400 mb-1">
+                        <span>W2 (Zone Congestion Weight):</span>
+                        <strong id="valW2" class="text-info font-mono">0.35</strong>
+                    </div>
+                    <input type="range" class="form-range" id="sliderW2" min="0.10" max="0.80" step="0.05" value="0.35">
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between text-slate-400 mb-1">
+                        <span>W3 (Priority &amp; Rules Weight):</span>
+                        <strong id="valW3" class="text-warning font-mono">0.20</strong>
+                    </div>
+                    <input type="range" class="form-range" id="sliderW3" min="0.10" max="0.80" step="0.05" value="0.20">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="glass-card p-4 mb-4">
+            <h5 class="fs-6 fw-semibold text-white mb-3">
+                <i class="fa-solid fa-car-tunnel text-primary me-2"></i>Parking Request Parameters
+            </h5>
+
+            <form id="formAllocationRequest">
+                <div class="mb-3">
+                    <label class="form-label fs-8 text-slate-300">Vehicle License Plate: <span class="text-danger">*</span></label>
+                    <input type="text" id="inputVehiclePlate" class="form-control form-control-sm bg-slate-900 border-slate-700 text-white font-mono" placeholder="e.g. MH-12-PQ-9081" value="MH-12-PQ-9081" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fs-8 text-slate-300">Driver / Guest Name:</label>
+                    <input type="text" id="inputDriverName" class="form-control form-control-sm bg-slate-900 border-slate-700 text-white" placeholder="e.g. Dr. Aryan Sharma" value="Dr. Aryan Sharma">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fs-8 text-slate-300">Vehicle Category:</label>
+                    <select id="selectVehicleType" class="form-select form-select-sm bg-slate-900 border-slate-700 text-white font-mono">
+                        <option value="CAR" selected>Standard Car (Sedan / SUV / Hatchback)</option>
+                        <option value="EV">Electric Vehicle (EV)</option>
+                        <option value="MOTORCYCLE">Two-Wheeler / Motorcycle</option>
+                        <option value="ACCESSIBLE">Accessible / Mobility Impaired</option>
+                        <option value="TRUCK">Heavy Commercial / Delivery Truck</option>
+                    </select>
+                </div>
+
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="checkNeedsEV">
+                    <label class="form-check-label fs-8 text-slate-300" for="checkNeedsEV">
+                        Requires Fast EV Charging Station
+                    </label>
+                </div>
+
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="checkHasAccessiblePass">
+                    <label class="form-check-label fs-8 text-slate-300" for="checkHasAccessiblePass">
+                        Has Disability / PRM Parking Permit
+                    </label>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fs-8 text-slate-300">Preferred Zone (Optional):</label>
+                    <select id="selectPreferredZone" class="form-select form-select-sm bg-slate-900 border-slate-700 text-white">
+                        <option value="ANY" selected>Any Zone (Let Algorithm Optimize)</option>
+                        <option value="Zone A">Zone A (Entrance Wing)</option>
+                        <option value="Zone B">Zone B (Central Wing)</option>
+                        <option value="Zone C">Zone C (West Deck &amp; VIP)</option>
+                        <option value="Zone EV">Zone EV (Eco Charging Bay)</option>
+                    </select>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" id="btnPreviewEvaluation" class="btn btn-outline-info btn-sm py-2 fw-semibold">
+                        <i class="fa-solid fa-calculator me-1"></i> Preview Algorithmic Scores
+                    </button>
+                    <button type="button" id="btnExecuteAllocation" class="btn btn-success btn-sm py-2 fw-semibold">
+                        <i class="fa-solid fa-check-circle me-1"></i> Execute Live Allocation &amp; Issue Pass
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="glass-card p-4">
+            <h5 class="fs-6 fw-semibold text-white mb-2">
+                <i class="fa-solid fa-right-from-bracket text-danger me-2"></i>Vehicle Exit &amp; Release Tool
+            </h5>
+            <p class="fs-8 text-slate-400 mb-3">Enter ticket number or vehicle plate to release slot and calculate fee.</p>
+
+            <div class="input-group input-group-sm mb-3">
+                <input type="text" id="inputReleaseKey" class="form-control bg-slate-900 border-slate-700 text-white font-mono" placeholder="Ticket # or Plate...">
+                <button id="btnReleaseSlot" class="btn btn-outline-danger">Release Bay</button>
+            </div>
+            <div id="releaseResultAlert" class="d-none alert alert-success fs-8 py-2 px-3 mb-0"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div id="recommendedSlotCard" class="glass-card p-4 mb-4 border-primary">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary text-white fs-8">RANK #1 OPTIMAL</span>
+                    <h5 class="fs-6 fw-semibold text-white mb-0">Recommended Available Space</h5>
+                </div>
+                <div id="badgeBestScore" class="badge bg-success-subtle text-success border border-success-subtle font-mono fs-7">
+                    Final Score: Calculating...
+                </div>
+            </div>
+
+            <div class="row align-items-center g-3 mb-3">
+                <div class="col-sm-4 text-center">
+                    <div class="p-3 rounded bg-slate-950 border border-slate-800">
+                        <div class="fs-8 text-slate-400 text-uppercase mb-1">Assigned Slot Bay</div>
+                        <div class="display-6 fw-bold text-info font-mono" id="dispSlotCode">P-00</div>
+                        <div class="badge bg-slate-800 text-slate-300 font-mono mt-1" id="dispSlotZone">Zone --</div>
+                    </div>
+                </div>
+
+                <div class="col-sm-8">
+                    <div class="row g-2 text-center fs-8">
+                        <div class="col-4">
+                            <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                                <span class="text-slate-400 d-block">Distance (W1)</span>
+                                <strong class="text-primary font-mono" id="dispScoreDist">--</strong>
+                                <span class="d-block text-slate-500 fs-8" id="dispDistMeters">--m</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                                <span class="text-slate-400 d-block">Congestion (W2)</span>
+                                <strong class="text-info font-mono" id="dispScoreCong">--</strong>
+                                <span class="d-block text-slate-500 fs-8" id="dispCongPct">--%</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded bg-slate-900 border border-slate-800">
+                                <span class="text-slate-400 d-block">Priority (W3)</span>
+                                <strong class="text-warning font-mono" id="dispScorePrio">--</strong>
+                                <span class="d-block text-slate-500 fs-8">Penalty</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded bg-slate-800 border border-slate-700 mt-2 fs-8 text-slate-300" id="dispExplanation">
+                        <i class="fa-solid fa-circle-info text-info me-1"></i>
+                        Click "Preview Algorithmic Scores" or "Execute Live Allocation" to inspect recommendation reason.
+                    </div>
+                </div>
+            </div>
+
+            <div class="fs-8 text-slate-400" id="dispAlternativesContainer">
+                <strong>Next Best Alternative Bays:</strong> <span id="dispAlternativesList">--</span>
+            </div>
+        </div>
+
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fs-6 fw-semibold text-white mb-0">
+                    <i class="fa-solid fa-list-ol text-warning me-2"></i>Comprehensive Algorithmic Candidate Ranking
+                </h5>
+                <span class="badge bg-slate-800 text-slate-300 fs-8 font-mono">Sorted Ascending by Cost Score</span>
+            </div>
+
+            <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                <table class="table table-dark table-hover table-sm align-middle fs-8 mb-0">
+                    <thead class="text-slate-400 border-slate-700 sticky-top bg-slate-900">
+                        <tr>
+                            <th>Rank</th>
+                            <th>Slot Code</th>
+                            <th>Zone</th>
+                            <th>Bay Type</th>
+                            <th>Distance</th>
+                            <th>Zone Congestion</th>
+                            <th>Priority Penalty</th>
+                            <th>Total Weighted Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankedCandidatesTableBody">
+                        <tr><td colspan="8" class="text-center text-slate-500 py-3">Evaluating candidate slots...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/allocation_simulator.js') }}"></script>
+{% endblock %}

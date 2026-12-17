@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+
+{% block title %}Driver Guidance & Smart Kiosk{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4 g-3">
+    <div class="col-md-7">
+        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
+            <span>Driver Portal &amp; Smart Parking Kiosk</span>
+            <span class="badge bg-primary fs-8">DRIVER ACCESS</span>
+        </h2>
+        <p class="text-slate-400 mb-0 fs-7">
+            Instant automated space allocation, digital parking pass issuance, and turn-by-turn lot guidance.
+        </p>
+    </div>
+    <div class="col-md-5 text-md-end">
+        <div class="d-inline-flex align-items-center gap-3 px-3 py-2 rounded-pill bg-slate-900 border border-slate-800 fs-8">
+            <span class="d-flex align-items-center gap-1">
+                <span class="status-pulse-dot bg-success"></span>
+                <span>Available: <strong id="kioskAvailCount" class="text-success">--</strong></span>
+            </span>
+            <span class="text-slate-600">|</span>
+            <span class="d-flex align-items-center gap-1">
+                <span>Occupied: <strong id="kioskOccCount" class="text-danger">--</strong></span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+        <ul class="nav nav-pills nav-fill mb-4 bg-slate-800 p-1 rounded-pill fs-7" id="driverTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active rounded-pill py-2" id="tabRequest-tab" data-bs-toggle="pill" data-bs-target="#tabRequest">
+                    <i class="fa-solid fa-ticket me-1"></i> 1. Request Parking Bay
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill py-2" id="tabPass-tab" data-bs-toggle="pill" data-bs-target="#tabPass">
+                    <i class="fa-solid fa-qrcode me-1"></i> 2. Active Digital Ticket
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill py-2" id="tabExit-tab" data-bs-toggle="pill" data-bs-target="#tabExit">
+                    <i class="fa-solid fa-receipt me-1"></i> 3. Exit &amp; Pay
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="driverTabContent">
+            <div class="tab-pane fade show active" id="tabRequest">
+                <div class="glass-card p-4">
+                    <h5 class="fs-6 fw-semibold text-white mb-3">
+                        <i class="fa-solid fa-id-card text-primary me-2"></i>Enter Vehicle &amp; Trip Details
+                    </h5>
+
+                    <form id="driverRequestForm">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fs-8 text-slate-300">Vehicle License Plate: <span class="text-danger">*</span></label>
+                                <input type="text" id="driverPlate" class="form-control bg-slate-900 border-slate-700 text-white font-mono text-uppercase" placeholder="e.g. KA-05-MN-2026" required>
+                                <div class="form-text fs-8 text-slate-500">Standard registration plate for entry verification</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-8 text-slate-300">Driver Name:</label>
+                                <input type="text" id="driverName" class="form-control bg-slate-900 border-slate-700 text-white" placeholder="e.g. John Doe" value="Guest Driver">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fs-8 text-slate-300">Vehicle Classification:</label>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="vehicleCategory" id="catCar" value="CAR" checked>
+                                    <label class="btn btn-outline-light w-100 p-2 text-center fs-8 h-100 d-flex flex-column align-items-center justify-content-center" for="catCar">
+                                        <i class="fa-solid fa-car fs-5 mb-1 text-primary"></i>
+                                        <span>Standard Car</span>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="vehicleCategory" id="catEV" value="EV">
+                                    <label class="btn btn-outline-light w-100 p-2 text-center fs-8 h-100 d-flex flex-column align-items-center justify-content-center" for="catEV">
+                                        <i class="fa-solid fa-bolt fs-5 mb-1 text-success"></i>
+                                        <span>Electric (EV)</span>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="vehicleCategory" id="catMoto" value="MOTORCYCLE">
+                                    <label class="btn btn-outline-light w-100 p-2 text-center fs-8 h-100 d-flex flex-column align-items-center justify-content-center" for="catMoto">
+                                        <i class="fa-solid fa-motorcycle fs-5 mb-1 text-warning"></i>
+                                        <span>Two-Wheeler</span>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <input type="radio" class="btn-check" name="vehicleCategory" id="catPRM" value="ACCESSIBLE">
+                                    <label class="btn btn-outline-light w-100 p-2 text-center fs-8 h-100 d-flex flex-column align-items-center justify-content-center" for="catPRM">
+                                        <i class="fa-solid fa-wheelchair fs-5 mb-1 text-info"></i>
+                                        <span>Accessible</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded bg-slate-900 border border-slate-800 mb-4">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="driverNeedsEV">
+                                <label class="form-check-label fs-8 text-slate-300" for="driverNeedsEV">
+                                    I need an active Electric Vehicle Fast Charging Port
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="driverHasPRM">
+                                <label class="form-check-label fs-8 text-slate-300" for="driverHasPRM">
+                                    I possess a valid Disability / Reduced Mobility (PRM) Permit
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnRequestSlotDriver" class="btn btn-primary w-100 py-3 fw-bold fs-7 d-flex align-items-center justify-content-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Find &amp; Allocate Best Parking Bay</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tabPass">
+                <div id="noPassPrompt" class="glass-card p-5 text-center text-slate-400">
+                    <i class="fa-solid fa-ticket-simple fs-1 text-slate-600 mb-3"></i>
+                    <h5 class="text-white fs-6">No Active Parking Pass</h5>
+                    <p class="fs-8 text-slate-400">Please request a parking bay from Step 1 to generate your digital entry ticket.</p>
+                    <button class="btn btn-primary btn-sm rounded-pill px-4" onclick="document.getElementById('tabRequest-tab').click();">
+                        Request a Bay Now
+                    </button>
+                </div>
+
+                <div id="ticketContainer" class="d-none">
+                    <div class="ticket-card p-4 text-white mb-4">
+                        <div class="ticket-notch-left"></div>
+                        <div class="ticket-notch-right"></div>
+
+                        <div class="d-flex justify-content-between align-items-center border-bottom border-slate-700 pb-3 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-square-parking text-primary fs-3"></i>
+                                <div>
+                                    <div class="fw-bold tracking-wide">SMARTPARK DIGITAL PASS</div>
+                                    <div class="fs-8 text-slate-400 font-mono" id="ticketNumberDisp">TKT-XXXXXX</div>
+                                </div>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle font-mono">
+                                <i class="fa-solid fa-circle-check me-1"></i>BAY RESERVED
+                            </span>
+                        </div>
+
+                        <div class="row align-items-center g-3 mb-4">
+                            <div class="col-sm-6 text-center text-sm-start">
+                                <div class="fs-8 text-slate-400 text-uppercase">Assigned Space</div>
+                                <div class="display-4 fw-bold text-info font-mono" id="ticketSlotCode">A-00</div>
+                                <div class="badge bg-slate-800 text-slate-300 font-mono" id="ticketSlotZone">Zone --</div>
+                            </div>
+
+                            <div class="col-sm-6 text-center">
+                                <div class="d-inline-block p-2 bg-white rounded shadow">
+                                    <svg id="ticketQRCodeSvg" width="100" height="100" viewBox="0 0 100 100"></svg>
+                                </div>
+                                <div class="fs-8 text-slate-400 mt-1 font-mono">Scan at Gate Barrier</div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 border-top border-slate-700 pt-3 fs-8 font-mono">
+                            <div class="col-6 col-md-3">
+                                <span class="text-slate-400 d-block">Vehicle Plate:</span>
+                                <strong class="text-white" id="ticketPlateDisp">--</strong>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <span class="text-slate-400 d-block">Category:</span>
+                                <strong class="text-white" id="ticketTypeDisp">--</strong>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <span class="text-slate-400 d-block">Entry Time:</span>
+                                <strong class="text-white" id="ticketEntryTimeDisp">--</strong>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <span class="text-slate-400 d-block">Base Rate:</span>
+                                <strong class="text-success" id="ticketRateDisp">&#8377;20 / hr</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-4">
+                        <h5 class="fs-6 fw-semibold text-white mb-3">
+                            <i class="fa-solid fa-route text-success me-2"></i>Turn-by-Turn Navigation Guidance
+                        </h5>
+
+                        <div class="timeline ps-2 border-start border-2 border-primary ms-2" id="guidanceSteps"></div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button class="btn btn-outline-light btn-sm" onclick="window.print()">
+                                <i class="fa-solid fa-print me-1"></i> Print Ticket
+                            </button>
+                            <button class="btn btn-danger btn-sm" id="btnQuickExitFromPass">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> Proceed to Checkout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tabExit">
+                <div class="glass-card p-4">
+                    <h5 class="fs-6 fw-semibold text-white mb-3">
+                        <i class="fa-solid fa-cash-register text-warning me-2"></i>Automated Checkout &amp; Slot Release
+                    </h5>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label fs-8 text-slate-300">Enter Ticket # or Vehicle License Plate:</label>
+                            <div class="input-group">
+                                <input type="text" id="checkoutLookupKey" class="form-control bg-slate-900 border-slate-700 text-white font-mono" placeholder="e.g. DL-01-AB-1234 or TKT-...">
+                                <button class="btn btn-primary" id="btnLookupBill">Search Bill</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="checkoutInvoiceCard" class="d-none p-4 rounded bg-slate-900 border border-slate-800 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="fw-bold text-white mb-0">Parking Receipt Summary</h6>
+                                <span class="fs-8 text-slate-400 font-mono" id="invTicketNo">--</span>
+                            </div>
+                            <span class="badge bg-warning text-dark font-mono fs-8">READY FOR CHECKOUT</span>
+                        </div>
+
+                        <div class="row g-2 fs-8 mb-3 border-top border-bottom border-slate-800 py-3">
+                            <div class="col-6">
+                                <span class="text-slate-400">Bay Released:</span>
+                                <strong class="text-white font-mono d-block" id="invSlotCode">--</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-slate-400">Vehicle Plate:</span>
+                                <strong class="text-white font-mono d-block" id="invPlate">--</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-slate-400">Entry Timestamp:</span>
+                                <span class="text-slate-300 font-mono d-block" id="invEntry">--</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-slate-400">Exit Timestamp:</span>
+                                <span class="text-slate-300 font-mono d-block" id="invExit">--</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-slate-400">Total Duration:</span>
+                                <strong class="text-info font-mono d-block" id="invDuration">-- minutes</strong>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-slate-400">Total Amount:</span>
+                                <strong class="text-success font-mono fs-6 d-block" id="invTotalAmount">&#8377;0.00</strong>
+                            </div>
+                        </div>
+
+                        <button id="btnPayAndRelease" class="btn btn-success w-100 py-2 fw-bold d-flex align-items-center justify-content-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Confirm Payment &amp; Open Exit Barrier</span>
+                        </button>
+                    </div>
+
+                    <div id="checkoutSuccessNotice" class="d-none alert alert-success fs-8">
+                        <i class="fa-solid fa-circle-check me-2"></i>
+                        <span id="checkoutSuccessMsg">Payment confirmed. Exit barrier opened. Slot released!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/driver_portal.js') }}"></script>
+{% endblock %}
