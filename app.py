@@ -31,6 +31,7 @@ def create_app():
             print(f'[Warning] Sample media generation: {e}')
 
     @app.route('/')
+    @app.route('/smart-ai-parking')
     def website_home():
         """Public Website Landing Page for SMART AI PARKING"""
         return render_template('website.html', active_page='home')

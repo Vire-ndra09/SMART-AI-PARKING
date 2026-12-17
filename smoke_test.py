@@ -3,7 +3,7 @@ from app import create_app
 app = create_app()
 client = app.test_client()
 
-routes = ['/', '/dashboard', '/cv-detector', '/parking-layout', '/allocation', '/driver']
+routes = ['/', '/smart-ai-parking', '/dashboard', '/cv-detector', '/parking-layout', '/allocation', '/driver']
 print('Checking frontend page routes:')
 for r in routes:
     res = client.get(r)
