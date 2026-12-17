@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,22 +8,32 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body class="min-vh-100 d-flex flex-column">
 
     <!-- PUBLIC WEBSITE NAVBAR -->
     <nav class="navbar navbar-expand-lg navbar-dark ops-navbar sticky-top py-2">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('website_home') }}">
-                <span class="d-inline-flex align-items-center justify-content-center rounded bg-primary text-white" style="width: 32px; height: 32px;">
-                    <i class="fa-solid fa-square-parking"></i>
+                <span class="brand-signal-dots" aria-hidden="true">
+                    <span class="signal-dot signal-dot-red"></span>
+                    <span class="signal-dot signal-dot-yellow"></span>
+                    <span class="signal-dot signal-dot-green"></span>
                 </span>
-                <span class="fw-bold text-white fs-6">SMART AI PARKING</span>
+                <span class="fw-bold fs-6 tracking-wide">
+                    <span class="brand-smart">SMART</span>
+                    <span class="brand-ai">AI</span>
+                    <span class="brand-parking">PARKING</span>
+                </span>
             </a>
 
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#webNav">
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#webNav">
                 <i class="fa-solid fa-bars text-slate-300"></i>
             </button>
 
@@ -38,7 +49,8 @@
                 <div class="d-flex align-items-center gap-2">
                     <span class="d-none d-md-inline-flex align-items-center gap-2 px-3 py-1 rounded panel-subcard fs-8">
                         <span class="status-dot status-dot-live"></span>
-                        <span class="text-slate-300"><strong id="navWebFree" class="text-success font-mono">--</strong> / <span id="navWebTotal" class="font-mono">--</span> Free</span>
+                        <span class="text-slate-300"><strong id="navWebFree" class="text-success font-mono">--</strong>
+                            / <span id="navWebTotal" class="font-mono">--</span> Free</span>
                     </span>
                     <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary btn-sm px-3 fw-medium">
                         <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
@@ -58,15 +70,22 @@
                             <span class="status-dot status-dot-live"></span>
                             <span class="text-slate-300">24/7 Automated Parking Guidance &middot; Live Bay Status</span>
                         </div>
-                        <h1 class="display-5 fw-bold text-white mb-3">SMART AI PARKING</h1>
+                        <h1 class="display-5 fw-bold mb-2">
+                            <span class="brand-smart">SMART</span>
+                            <span class="brand-ai">AI</span>
+                            <span class="brand-parking">PARKING</span>
+                        </h1>
+                        <div class="hero-accent-bar mb-3" style="width: 240px;"></div>
                         <p class="text-slate-300 fs-6 mb-4" style="max-width: 580px;">
-                            Find available parking bays in real time, reserve the closest spot for your car, EV, two-wheeler, or accessible vehicle, and check out seamlessly without waiting in queues.
+                            Find available parking bays in real time, reserve the closest spot for your car, EV,
+                            two-wheeler, or accessible vehicle, and check out seamlessly without waiting in queues.
                         </p>
                         <div class="d-flex flex-wrap gap-2">
                             <a href="#booking" class="btn btn-primary px-4 py-2 fw-semibold">
                                 <i class="fa-solid fa-car me-2"></i>Book a Parking Bay
                             </a>
-                            <a href="{{ url_for('parking_layout') }}" class="btn btn-outline-secondary text-light px-4 py-2">
+                            <a href="{{ url_for('parking_layout') }}"
+                                class="btn btn-outline-secondary text-light px-4 py-2">
                                 <i class="fa-solid fa-map me-2"></i>Interactive Lot Map
                             </a>
                             <a href="{{ url_for('cv_detector') }}" class="btn btn-outline-info px-4 py-2">
@@ -84,21 +103,21 @@
 
                             <div class="row g-2 text-center mb-3">
                                 <div class="col-4">
-                                    <div class="panel-subcard p-3">
-                                        <div class="fs-8 text-slate-400 text-uppercase">Free</div>
+                                    <div class="metric-tile metric-tile-green p-3">
+                                        <div class="fs-8 text-success text-uppercase fw-semibold">Free</div>
                                         <div class="fs-3 fw-bold text-success font-mono" id="webAvailCount">--</div>
                                     </div>
                                 </div>
                                 <div class="col-4">
-                                    <div class="panel-subcard p-3">
-                                        <div class="fs-8 text-slate-400 text-uppercase">Occupied</div>
+                                    <div class="metric-tile metric-tile-red p-3">
+                                        <div class="fs-8 text-danger text-uppercase fw-semibold">Occupied</div>
                                         <div class="fs-3 fw-bold text-danger font-mono" id="webOccCount">--</div>
                                     </div>
                                 </div>
                                 <div class="col-4">
-                                    <div class="panel-subcard p-3">
-                                        <div class="fs-8 text-slate-400 text-uppercase">Total Bays</div>
-                                        <div class="fs-3 fw-bold text-white font-mono" id="webTotalCount">--</div>
+                                    <div class="metric-tile metric-tile-yellow p-3">
+                                        <div class="fs-8 text-warning text-uppercase fw-semibold">Total</div>
+                                        <div class="fs-3 fw-bold text-warning font-mono" id="webTotalCount">--</div>
                                     </div>
                                 </div>
                             </div>
@@ -122,7 +141,8 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
                     <div>
                         <h3 class="fw-semibold text-white mb-1">Live Parking Zones</h3>
-                        <p class="text-slate-400 fs-7 mb-0">Real-time bay availability across all 4 wings of SMART AI PARKING.</p>
+                        <p class="text-slate-400 fs-7 mb-0">Real-time bay availability across all 4 wings of SMART AI
+                            PARKING.</p>
                     </div>
                     <a href="{{ url_for('parking_layout') }}" class="fs-8 text-info text-decoration-none">
                         Open 2D Lot Floorplan &rarr;
@@ -131,12 +151,14 @@
 
                 <div class="row g-3">
                     <div class="col-sm-6 col-lg-3">
-                        <div class="panel-card p-3 h-100">
+                        <div class="panel-card zone-card-a p-3 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <strong class="text-white">Zone A &middot; Entrance</strong>
-                                <span class="badge bg-success-subtle text-success font-mono" id="webZoneA_avail">-- free</span>
+                                <span class="badge bg-primary-subtle text-primary font-mono" id="webZoneA_avail">--
+                                    free</span>
                             </div>
-                            <p class="fs-8 text-slate-400 mb-2">Nearest bays to gate (6m–18m) &middot; Regular &amp; PRM</p>
+                            <p class="fs-8 text-slate-400 mb-2">Nearest bays to gate (6m–18m) &middot; Regular &amp; PRM
+                            </p>
                             <div class="progress bg-slate-950" style="height: 6px;">
                                 <div id="webZoneA_bar" class="progress-bar bg-primary" style="width: 0%"></div>
                             </div>
@@ -144,36 +166,39 @@
                     </div>
 
                     <div class="col-sm-6 col-lg-3">
-                        <div class="panel-card p-3 h-100">
+                        <div class="panel-card zone-card-b p-3 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <strong class="text-white">Zone B &middot; Central</strong>
-                                <span class="badge bg-success-subtle text-success font-mono" id="webZoneB_avail">-- free</span>
+                                <span class="badge bg-warning-subtle text-warning font-mono" id="webZoneB_avail">--
+                                    free</span>
                             </div>
                             <p class="fs-8 text-slate-400 mb-2">Standard &amp; compact motorcycle bays (22m–29m)</p>
                             <div class="progress bg-slate-950" style="height: 6px;">
-                                <div id="webZoneB_bar" class="progress-bar bg-info" style="width: 0%"></div>
+                                <div id="webZoneB_bar" class="progress-bar bg-warning" style="width: 0%"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-sm-6 col-lg-3">
-                        <div class="panel-card p-3 h-100">
+                        <div class="panel-card zone-card-c p-3 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <strong class="text-white">Zone C &middot; West Deck</strong>
-                                <span class="badge bg-success-subtle text-success font-mono" id="webZoneC_avail">-- free</span>
+                                <span class="badge bg-danger-subtle text-danger font-mono" id="webZoneC_avail">--
+                                    free</span>
                             </div>
                             <p class="fs-8 text-slate-400 mb-2">Long-stay &amp; VIP bays (30m–40m)</p>
                             <div class="progress bg-slate-950" style="height: 6px;">
-                                <div id="webZoneC_bar" class="progress-bar bg-secondary" style="width: 0%"></div>
+                                <div id="webZoneC_bar" class="progress-bar bg-danger" style="width: 0%"></div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-sm-6 col-lg-3">
-                        <div class="panel-card p-3 h-100">
+                        <div class="panel-card zone-card-ev p-3 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <strong class="text-white">Zone EV &middot; Charging</strong>
-                                <span class="badge bg-success-subtle text-success font-mono" id="webZoneEV_avail">-- free</span>
+                                <span class="badge bg-success-subtle text-success font-mono" id="webZoneEV_avail">--
+                                    free</span>
                             </div>
                             <p class="fs-8 text-slate-400 mb-2">Fast EV charging stations (18m–25m)</p>
                             <div class="progress bg-slate-950" style="height: 6px;">
@@ -193,12 +218,15 @@
                     <div class="col-lg-6">
                         <div class="panel-card p-4 h-100">
                             <h4 class="fw-semibold text-white mb-1">Reserve a Parking Bay</h4>
-                            <p class="text-slate-400 fs-8 mb-3">Enter your vehicle details to get an instant bay assignment and ticket.</p>
+                            <p class="text-slate-400 fs-8 mb-3">Enter your vehicle details to get an instant bay
+                                assignment and ticket.</p>
 
                             <form id="webQuickBookForm" class="row g-3">
                                 <div class="col-sm-6">
-                                    <label class="form-label fs-8 text-slate-300">Vehicle Plate <span class="text-danger">*</span></label>
-                                    <input type="text" id="webBookPlate" class="form-control font-mono text-uppercase" placeholder="e.g. DL-01-AB-1234" required>
+                                    <label class="form-label fs-8 text-slate-300">Vehicle Plate <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" id="webBookPlate" class="form-control font-mono text-uppercase"
+                                        placeholder="e.g. DL-01-AB-1234" required>
                                 </div>
                                 <div class="col-sm-6">
                                     <label class="form-label fs-8 text-slate-300">Driver Name</label>
@@ -214,7 +242,8 @@
                                     </select>
                                 </div>
                                 <div class="col-sm-6 d-flex align-items-end">
-                                    <button type="submit" id="btnWebQuickBook" class="btn btn-primary w-100 fw-semibold">
+                                    <button type="submit" id="btnWebQuickBook"
+                                        class="btn btn-primary w-100 fw-semibold">
                                         <i class="fa-solid fa-check me-1"></i> Book Nearest Bay
                                     </button>
                                 </div>
@@ -228,22 +257,28 @@
                     <div class="col-lg-6">
                         <div class="panel-card p-4 h-100">
                             <h4 class="fw-semibold text-white mb-1">Exit &amp; Fee Checkout</h4>
-                            <p class="text-slate-400 fs-8 mb-3">Look up your ticket number or vehicle plate to calculate your fee and open the exit barrier.</p>
+                            <p class="text-slate-400 fs-8 mb-3">Look up your ticket number or vehicle plate to calculate
+                                your fee and open the exit barrier.</p>
 
                             <div class="input-group mb-3">
-                                <input type="text" id="webCheckoutKey" class="form-control font-mono text-uppercase" placeholder="Ticket # or Vehicle Plate">
+                                <input type="text" id="webCheckoutKey" class="form-control font-mono text-uppercase"
+                                    placeholder="Ticket # or Vehicle Plate">
                                 <button class="btn btn-outline-info" id="btnWebLookup" type="button">Check Bill</button>
                             </div>
 
                             <div id="webBillBox" class="d-none panel-subcard p-3 mb-3 fs-8">
                                 <div class="d-flex justify-content-between mb-2">
                                     <span>Bay: <strong id="webBillSlot" class="text-info font-mono">--</strong></span>
-                                    <span>Plate: <strong id="webBillPlate" class="text-white font-mono">--</strong></span>
-                                    <span>Duration: <strong id="webBillDur" class="text-white font-mono">-- min</strong></span>
+                                    <span>Plate: <strong id="webBillPlate"
+                                            class="text-white font-mono">--</strong></span>
+                                    <span>Duration: <strong id="webBillDur" class="text-white font-mono">--
+                                            min</strong></span>
                                 </div>
-                                <div class="d-flex justify-content-between align-items-center border-top border-slate-700 pt-2">
+                                <div
+                                    class="d-flex justify-content-between align-items-center border-top border-slate-700 pt-2">
                                     <span class="fs-6 fw-bold text-success font-mono" id="webBillFee">&#8377;0.00</span>
-                                    <button class="btn btn-success btn-sm fw-semibold" id="btnWebPayRelease" type="button">
+                                    <button class="btn btn-success btn-sm fw-semibold" id="btnWebPayRelease"
+                                        type="button">
                                         Confirm Payment &amp; Exit
                                     </button>
                                 </div>
@@ -260,41 +295,47 @@
         <section id="pricing" class="py-5 border-bottom border-slate-800">
             <div class="container">
                 <h3 class="fw-semibold text-white mb-1">Hourly Parking Rates</h3>
-                <p class="text-slate-400 fs-7 mb-4">Transparent rates billed per hour from entry to exit barrier scan.</p>
+                <p class="text-slate-400 fs-7 mb-4">Transparent rates billed per hour from entry to exit barrier scan.
+                </p>
 
                 <div class="row g-3">
                     <div class="col-6 col-md-4 col-lg">
                         <div class="panel-card p-3 text-center h-100">
                             <div class="fs-8 text-slate-400 text-uppercase mb-1">Two-Wheeler</div>
-                            <div class="fs-3 fw-bold text-white font-mono">&#8377;10<span class="fs-8 text-slate-400">/hr</span></div>
+                            <div class="fs-3 fw-bold text-white font-mono">&#8377;10<span
+                                    class="fs-8 text-slate-400">/hr</span></div>
                             <div class="fs-8 text-slate-400 mt-1">Compact bike bays</div>
                         </div>
                     </div>
                     <div class="col-6 col-md-4 col-lg">
                         <div class="panel-card p-3 text-center h-100">
                             <div class="fs-8 text-slate-400 text-uppercase mb-1">Accessible (PRM)</div>
-                            <div class="fs-3 fw-bold text-info font-mono">&#8377;15<span class="fs-8 text-slate-400">/hr</span></div>
+                            <div class="fs-3 fw-bold text-info font-mono">&#8377;15<span
+                                    class="fs-8 text-slate-400">/hr</span></div>
                             <div class="fs-8 text-slate-400 mt-1">Priority gate access</div>
                         </div>
                     </div>
                     <div class="col-6 col-md-4 col-lg">
                         <div class="panel-card p-3 text-center h-100">
                             <div class="fs-8 text-slate-400 text-uppercase mb-1">Standard Car</div>
-                            <div class="fs-3 fw-bold text-primary font-mono">&#8377;20<span class="fs-8 text-slate-400">/hr</span></div>
+                            <div class="fs-3 fw-bold text-primary font-mono">&#8377;20<span
+                                    class="fs-8 text-slate-400">/hr</span></div>
                             <div class="fs-8 text-slate-400 mt-1">Sedan / SUV / Hatchback</div>
                         </div>
                     </div>
                     <div class="col-6 col-md-6 col-lg">
                         <div class="panel-card p-3 text-center h-100">
                             <div class="fs-8 text-slate-400 text-uppercase mb-1">EV Charging</div>
-                            <div class="fs-3 fw-bold text-success font-mono">&#8377;30<span class="fs-8 text-slate-400">/hr</span></div>
+                            <div class="fs-3 fw-bold text-success font-mono">&#8377;30<span
+                                    class="fs-8 text-slate-400">/hr</span></div>
                             <div class="fs-8 text-slate-400 mt-1">Dedicated Zone EV</div>
                         </div>
                     </div>
                     <div class="col-12 col-md-6 col-lg">
                         <div class="panel-card p-3 text-center h-100">
                             <div class="fs-8 text-slate-400 text-uppercase mb-1">VIP Tier</div>
-                            <div class="fs-3 fw-bold text-warning font-mono">&#8377;50<span class="fs-8 text-slate-400">/hr</span></div>
+                            <div class="fs-3 fw-bold text-warning font-mono">&#8377;50<span
+                                    class="fs-8 text-slate-400">/hr</span></div>
                             <div class="fs-8 text-slate-400 mt-1">Reserved West Deck</div>
                         </div>
                     </div>
@@ -310,22 +351,28 @@
                     <div class="col-md-4">
                         <div class="panel-card p-4 h-100">
                             <div class="fw-semibold text-white mb-2">1. Camera Occupancy Detection</div>
-                            <p class="fs-8 text-slate-400 mb-3">Overhead cameras use YOLOv8 and OpenCV IoU mapping to detect occupied vs vacant bays automatically.</p>
-                            <a href="{{ url_for('cv_detector') }}" class="fs-8 text-info text-decoration-none">Open Camera Detection &rarr;</a>
+                            <p class="fs-8 text-slate-400 mb-3">Overhead cameras use YOLOv8 and OpenCV IoU mapping to
+                                detect occupied vs vacant bays automatically.</p>
+                            <a href="{{ url_for('cv_detector') }}" class="fs-8 text-info text-decoration-none">Open
+                                Camera Detection &rarr;</a>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="panel-card p-4 h-100">
                             <div class="fw-semibold text-white mb-2">2. Smart Bay Assignment</div>
-                            <p class="fs-8 text-slate-400 mb-3">Our weighted allocation engine balances entrance distance, zone congestion, and EV/PRM requirements.</p>
-                            <a href="{{ url_for('allocation_view') }}" class="fs-8 text-info text-decoration-none">Open Slot Assignment &rarr;</a>
+                            <p class="fs-8 text-slate-400 mb-3">Our weighted allocation engine balances entrance
+                                distance, zone congestion, and EV/PRM requirements.</p>
+                            <a href="{{ url_for('allocation_view') }}" class="fs-8 text-info text-decoration-none">Open
+                                Slot Assignment &rarr;</a>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="panel-card p-4 h-100">
                             <div class="fw-semibold text-white mb-2">3. Digital Pass &amp; Dashboard</div>
-                            <p class="fs-8 text-slate-400 mb-3">Drivers receive a QR pass with wayfinding directions while operators monitor telemetry on the Dashboard.</p>
-                            <a href="{{ url_for('admin_dashboard') }}" class="fs-8 text-info text-decoration-none">Open Operations Dashboard &rarr;</a>
+                            <p class="fs-8 text-slate-400 mb-3">Drivers receive a QR pass with wayfinding directions
+                                while operators monitor telemetry on the Dashboard.</p>
+                            <a href="{{ url_for('admin_dashboard') }}" class="fs-8 text-info text-decoration-none">Open
+                                Operations Dashboard &rarr;</a>
                         </div>
                     </div>
                 </div>
@@ -359,7 +406,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        window.showToast = function(message, type = 'success') {
+        window.showToast = function (message, type = 'success') {
             const toastEl = document.getElementById('appToast');
             const toastMsg = document.getElementById('toastMessage');
             if (!toastEl) return;
@@ -518,4 +565,5 @@
         });
     </script>
 </body>
+
 </html>

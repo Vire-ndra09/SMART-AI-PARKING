@@ -16,10 +16,16 @@
     <nav class="navbar navbar-expand-lg navbar-dark ops-navbar sticky-top py-2">
         <div class="container-fluid px-lg-4">
             <a class="navbar-brand d-flex align-items-center gap-2 me-4" href="{{ url_for('website_home') }}">
-                <span class="d-inline-flex align-items-center justify-content-center rounded bg-primary text-white" style="width: 30px; height: 30px;">
-                    <i class="fa-solid fa-square-parking"></i>
+                <span class="brand-signal-dots" aria-hidden="true">
+                    <span class="signal-dot signal-dot-red"></span>
+                    <span class="signal-dot signal-dot-yellow"></span>
+                    <span class="signal-dot signal-dot-green"></span>
                 </span>
-                <span class="fw-bold text-white fs-6 tracking-wide">SMART AI PARKING</span>
+                <span class="fw-bold fs-6 tracking-wide">
+                    <span class="brand-smart">SMART</span>
+                    <span class="brand-ai">AI</span>
+                    <span class="brand-parking">PARKING</span>
+                </span>
             </a>
 
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
