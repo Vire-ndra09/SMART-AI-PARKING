@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART AI PARKING &mdash; Public Parking Guidance &amp; Live Demo</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --surface-bg: #0c1118;
+            --surface-card: #141b26;
+            --surface-elevated: #1b2432;
+            --surface-input: #0f151f;
+            --border-subtle: #253042;
+            --border-strong: #334155;
+            --text-main: #f1f5f9;
+            --text-muted: #8b9bb0;
+        }
+        body {
+            background-color: var(--surface-bg);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        .font-mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        .fs-7 { font-size: 0.875rem; }
+        .fs-8 { font-size: 0.75rem; }
+        .ops-navbar { background-color: #101620; border-bottom: 1px solid var(--border-subtle); }
+        .panel-card { background-color: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 0.65rem; }
+        .panel-subcard { background-color: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 0.5rem; }
+        .form-control, .form-select { background-color: var(--surface-input) !important; border: 1px solid var(--border-strong) !important; color: #fff !important; }
+        .brand-signal-dots { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 999px; background-color: #0b1017; border: 1px solid var(--border-strong); }
+        .signal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .signal-dot-red { background-color: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,.6); }
+        .signal-dot-yellow { background-color: #facc15; box-shadow: 0 0 6px rgba(250,204,21,.6); }
+        .signal-dot-green { background-color: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,.6); }
+        .brand-smart { color: #f8fafc; }
+        .brand-ai { color: #facc15; }
+        .brand-parking { color: #22c55e; }
+        .hero-accent-bar { height: 3px; background: linear-gradient(90deg, #ef4444 0%, #facc15 50%, #22c55e 100%); border-radius: 999px; }
+        .metric-tile { background-color: var(--surface-card); border: 1px solid var(--border-subtle); border-top: 3px solid var(--border-strong); border-radius: 0.65rem; padding: 1rem; height: 100%; }
+        .metric-tile-green { border-top-color: #22c55e; background: linear-gradient(180deg, rgba(34,197,94,.09) 0%, var(--surface-card) 65%); }
+        .metric-tile-red { border-top-color: #ef4444; background: linear-gradient(180deg, rgba(239,68,68,.09) 0%, var(--surface-card) 65%); }
+        .metric-tile-yellow { border-top-color: #facc15; background: linear-gradient(180deg, rgba(250,204,21,.09) 0%, var(--surface-card) 65%); }
+        .metric-tile-blue { border-top-color: #3b82f6; background: linear-gradient(180deg, rgba(59,130,246,.08) 0%, var(--surface-card) 65%); }
+        .zone-card-a { border-left: 3px solid #3b82f6; }
+        .zone-card-b { border-left: 3px solid #facc15; }
+        .zone-card-c { border-left: 3px solid #ef4444; }
+        .zone-card-ev { border-left: 3px solid #22c55e; }
+        .bay-tile { border: 1px solid var(--border-subtle); border-radius: 0.45rem; padding: 0.5rem 0.35rem; text-align: center; cursor: pointer; transition: transform .12s ease; }
+        .bay-tile:hover { transform: translateY(-2px); border-color: #64748b; }
+        .bay-available { border-left: 3px solid #22c55e; background-color: rgba(34,197,94,.09); }
+        .bay-occupied { border-left: 3px solid #ef4444; background-color: rgba(239,68,68,.09); }
+        .bay-reserved { border-left: 3px solid #3b82f6; background-color: rgba(59,130,246,.09); }
+        .bay-maint { border-left: 3px solid #facc15; background-color: rgba(250,204,21,.09); }
+    </style>
+</head>
+<body class="min-vh-100 d-flex flex-column">
+
+    <nav class="navbar navbar-expand-lg navbar-dark ops-navbar sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+                <span class="brand-signal-dots" aria-hidden="true">
+                    <span class="signal-dot signal-dot-red"></span>
+                    <span class="signal-dot signal-dot-yellow"></span>
+                    <span class="signal-dot signal-dot-green"></span>
+                </span>
+                <span class="fw-bold fs-6">
+                    <span class="brand-smart">SMART</span>
+                    <span class="brand-ai">AI</span>
+                    <span class="brand-parking">PARKING</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#webNav">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="webNav">
+                <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0 gap-1">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#lot-map">Live Lot Map</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#booking">Book &amp; Pay</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="d-none d-md-inline-flex align-items-center gap-2 px-3 py-1 rounded panel-subcard fs-8">
+                        <span class="signal-dot signal-dot-green"></span>
+                        <span><strong id="navFree" class="text-success font-mono">--</strong> / <span id="navTotal" class="font-mono">22</span> Free</span>
+                    </span>
+                    <a href="https://github.com/Vire-ndra09/SMART-AI-PARKING" target="_blank" class="btn btn-outline-light btn-sm px-3">
+                        <i class="fa-brands fa-github me-1"></i> Source Code
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow-1">
+        <section id="home" class="py-5 border-bottom" style="border-color: var(--border-subtle) !important;">
+            <div class="container">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7">
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded panel-subcard fs-8 mb-3">
+                            <span class="signal-dot signal-dot-green"></span>
+                            <span class="text-secondary">Computer Vision Guidance &amp; Dynamic Space Allocation</span>
+                        </div>
+                        <h1 class="display-5 fw-bold mb-2">
+                            <span class="brand-smart">SMART</span>
+                            <span class="brand-ai">AI</span>
+                            <span class="brand-parking">PARKING</span>
+                        </h1>
+                        <div class="hero-accent-bar mb-3" style="width: 240px;"></div>
+                        <p class="text-secondary fs-6 mb-4" style="max-width: 580px;">
+                            Find available parking bays in real time, reserve the closest spot for your car, EV, two-wheeler, or accessible permit, and check out seamlessly with digital QR passes.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="#booking" class="btn btn-primary px-4 py-2 fw-semibold">
+                                <i class="fa-solid fa-car me-2"></i>Book a Parking Bay
+                            </a>
+                            <a href="#lot-map" class="btn btn-outline-secondary text-light px-4 py-2">
+                                <i class="fa-solid fa-map me-2"></i>Interactive Lot Map
+                            </a>
+                            <button id="btnResetDemo" class="btn btn-outline-warning px-3 py-2" type="button">
+                                <i class="fa-solid fa-rotate-left me-1"></i>Reset Demo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="panel-card p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-semibold text-white mb-0">Live Lot Telemetry</h6>
+                                <span class="badge bg-success-subtle text-success font-mono fs-8">Interactive Mode</span>
+                            </div>
+                            <div class="row g-2 text-center mb-3">
+                                <div class="col-4">
+                                    <div class="metric-tile metric-tile-green p-3">
+                                        <div class="fs-8 text-success text-uppercase fw-semibold">Free</div>
+                                        <div class="fs-3 fw-bold text-success font-mono" id="statAvail">--</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="metric-tile metric-tile-red p-3">
+                                        <div class="fs-8 text-danger text-uppercase fw-semibold">Occupied</div>
+                                        <div class="fs-3 fw-bold text-danger font-mono" id="statOcc">--</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="metric-tile metric-tile-yellow p-3">
+                                        <div class="fs-8 text-warning text-uppercase fw-semibold">Total</div>
+                                        <div class="fs-3 fw-bold text-warning font-mono" id="statTotal">22</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between fs-8 text-secondary mb-1">
+                                <span>Overall Occupancy</span>
+                                <span class="font-mono text-white" id="statPct">--%</span>
+                            </div>
+                            <div class="progress bg-dark" style="height: 8px;">
+                                <div id="statBar" class="progress-bar bg-warning" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ZONES + LIVE 22-BAY INTERACTIVE MAP -->
+        <section id="lot-map" class="py-5 border-bottom" style="border-color: var(--border-subtle) !important;">
+            <div class="container">
+                <h3 class="fw-semibold text-white mb-1">Live Zones &amp; 22-Bay Status Grid</h3>
+                <p class="text-secondary fs-7 mb-4">Click any bay tile to toggle its status or inspect details.</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-lg-3"><div class="panel-card zone-card-a p-3"><div class="d-flex justify-content-between"><strong>Zone A &middot; Entrance</strong><span class="font-mono text-primary fs-8" id="zA_avail">--</span></div><div class="fs-8 text-secondary mt-1">Regular &amp; PRM (6m–18m)</div></div></div>
+                    <div class="col-sm-6 col-lg-3"><div class="panel-card zone-card-b p-3"><div class="d-flex justify-content-between"><strong>Zone B &middot; Central</strong><span class="font-mono text-warning fs-8" id="zB_avail">--</span></div><div class="fs-8 text-secondary mt-1">Regular &amp; Bike (22m–29m)</div></div></div>
+                    <div class="col-sm-6 col-lg-3"><div class="panel-card zone-card-c p-3"><div class="d-flex justify-content-between"><strong>Zone C &middot; West Deck</strong><span class="font-mono text-danger fs-8" id="zC_avail">--</span></div><div class="fs-8 text-secondary mt-1">Regular &amp; VIP (30m–40m)</div></div></div>
+                    <div class="col-sm-6 col-lg-3"><div class="panel-card zone-card-ev p-3"><div class="d-flex justify-content-between"><strong>Zone EV &middot; Charging</strong><span class="font-mono text-success fs-8" id="zEV_avail">--</span></div><div class="fs-8 text-secondary mt-1">Fast EV Bays (18m–25m)</div></div></div>
+                </div>
+
+                <div class="panel-card p-3 p-md-4">
+                    <div class="d-flex flex-wrap gap-3 mb-3 fs-8 text-secondary">
+                        <span><span class="badge bg-success">&nbsp;</span> Available</span>
+                        <span><span class="badge bg-danger">&nbsp;</span> Occupied</span>
+                        <span><span class="badge bg-primary">&nbsp;</span> Reserved</span>
+                        <span><span class="badge bg-warning text-dark">&nbsp;</span> Maintenance</span>
+                    </div>
+                    <div class="row g-2" id="bayGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOKING & CHECKOUT -->
+        <section id="booking" class="py-5 border-bottom" style="border-color: var(--border-subtle) !important;">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="panel-card p-4 h-100">
+                            <h4 class="fw-semibold text-white mb-1">Book Nearest Bay (Dynamic Score Engine)</h4>
+                            <p class="text-secondary fs-8 mb-3"><code>Score = 0.45×Distance + 0.35×Congestion + 0.20×Penalty</code></p>
+
+                            <form id="bookForm" class="row g-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label fs-8">Vehicle Plate *</label>
+                                    <input type="text" id="bookPlate" class="form-control font-mono text-uppercase" placeholder="DL-01-AB-1234" required>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label fs-8">Driver Name</label>
+                                    <input type="text" id="bookDriver" class="form-control" placeholder="Driver name">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label fs-8">Vehicle Category</label>
+                                    <select id="bookType" class="form-select">
+                                        <option value="CAR">Standard Car</option>
+                                        <option value="EV">Electric Vehicle (EV)</option>
+                                        <option value="MOTORCYCLE">Two-Wheeler / Bike</option>
+                                        <option value="ACCESSIBLE">Accessible (PRM)</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Allocate Best Bay</button>
+                                </div>
+                            </form>
+
+                            <div id="passCard" class="d-none panel-subcard p-3 mt-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-success font-mono" id="passBay">BAY --</strong>
+                                    <span class="badge bg-primary font-mono" id="passTicket">TKT-...</span>
+                                </div>
+                                <div class="fs-8 text-secondary" id="passReason">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="panel-card p-4 h-100">
+                            <h4 class="fw-semibold text-white mb-1">Active Parked Vehicles &amp; Checkout</h4>
+                            <p class="text-secondary fs-8 mb-3">Click <strong>Check Out</strong> to calculate fee and release the bay back to green.</p>
+                            <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+                                <table class="table table-dark table-sm align-middle fs-8 mb-0">
+                                    <thead><tr><th>Ticket</th><th>Bay</th><th>Plate</th><th>Type</th><th>Action</th></tr></thead>
+                                    <tbody id="activeTable"></tbody>
+                                </table>
+                            </div>
+                            <div id="exitBanner" class="d-none alert alert-success fs-8 mt-3 mb-0"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING -->
+        <section id="pricing" class="py-5">
+            <div class="container">
+                <h3 class="fw-semibold text-white mb-3">Hourly Parking Rates</h3>
+                <div class="row g-3">
+                    <div class="col-6 col-lg"><div class="panel-card p-3 text-center"><div class="fs-8 text-secondary">Two-Wheeler</div><div class="fs-3 fw-bold text-warning font-mono">&#8377;10/hr</div></div></div>
+                    <div class="col-6 col-lg"><div class="panel-card p-3 text-center"><div class="fs-8 text-secondary">Accessible (PRM)</div><div class="fs-3 fw-bold text-info font-mono">&#8377;15/hr</div></div></div>
+                    <div class="col-6 col-lg"><div class="panel-card p-3 text-center"><div class="fs-8 text-secondary">Standard Car</div><div class="fs-3 fw-bold text-primary font-mono">&#8377;20/hr</div></div></div>
+                    <div class="col-6 col-lg"><div class="panel-card p-3 text-center"><div class="fs-8 text-secondary">EV Charging</div><div class="fs-3 fw-bold text-success font-mono">&#8377;30/hr</div></div></div>
+                    <div class="col-12 col-lg"><div class="panel-card p-3 text-center"><div class="fs-8 text-secondary">VIP Tier</div><div class="fs-3 fw-bold text-danger font-mono">&#8377;50/hr</div></div></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="ops-navbar py-3 fs-8 text-secondary">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div><strong>SMART AI PARKING</strong> &middot; Public Interactive Portal (Run <code>python app.py</code> locally for full YOLOv8 CV &amp; SQLite backend)</div>
+            <a href="https://github.com/Vire-ndra09/SMART-AI-PARKING" target="_blank" class="text-info text-decoration-none">GitHub Repository &rarr;</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const BASE_SLOTS = [
+            { code: 'A-01', zone: 'Zone A', type: 'ACCESSIBLE', dist: 6.0, status: 'AVAILABLE', plate: null },
+            { code: 'A-02', zone: 'Zone A', type: 'ACCESSIBLE', dist: 8.5, status: 'AVAILABLE', plate: null },
+            { code: 'A-03', zone: 'Zone A', type: 'REGULAR', dist: 11.0, status: 'OCCUPIED', plate: 'DL-01-AB-1234', ticket: 'TKT-DEMO-01' },
+            { code: 'A-04', zone: 'Zone A', type: 'REGULAR', dist: 13.5, status: 'AVAILABLE', plate: null },
+            { code: 'A-05', zone: 'Zone A', type: 'REGULAR', dist: 16.0, status: 'AVAILABLE', plate: null },
+            { code: 'A-06', zone: 'Zone A', type: 'REGULAR', dist: 18.5, status: 'AVAILABLE', plate: null },
+            { code: 'B-01', zone: 'Zone B', type: 'REGULAR', dist: 22.0, status: 'AVAILABLE', plate: null },
+            { code: 'B-02', zone: 'Zone B', type: 'REGULAR', dist: 24.5, status: 'OCCUPIED', plate: 'MH-02-CD-5678', ticket: 'TKT-DEMO-02' },
+            { code: 'B-03', zone: 'Zone B', type: 'REGULAR', dist: 27.0, status: 'AVAILABLE', plate: null },
+            { code: 'B-04', zone: 'Zone B', type: 'REGULAR', dist: 29.5, status: 'AVAILABLE', plate: null },
+            { code: 'B-05', zone: 'Zone B', type: 'MOTORCYCLE', dist: 25.0, status: 'AVAILABLE', plate: null },
+            { code: 'B-06', zone: 'Zone B', type: 'MOTORCYCLE', dist: 27.0, status: 'AVAILABLE', plate: null },
+            { code: 'C-01', zone: 'Zone C', type: 'REGULAR', dist: 32.0, status: 'AVAILABLE', plate: null },
+            { code: 'C-02', zone: 'Zone C', type: 'REGULAR', dist: 34.5, status: 'AVAILABLE', plate: null },
+            { code: 'C-03', zone: 'Zone C', type: 'REGULAR', dist: 37.0, status: 'AVAILABLE', plate: null },
+            { code: 'C-04', zone: 'Zone C', type: 'REGULAR', dist: 39.5, status: 'MAINTENANCE', plate: null },
+            { code: 'C-05', zone: 'Zone C', type: 'VIP', dist: 30.0, status: 'RESERVED', plate: 'VIP-001' },
+            { code: 'C-06', zone: 'Zone C', type: 'VIP', dist: 32.5, status: 'AVAILABLE', plate: null },
+            { code: 'EV-01', zone: 'Zone EV', type: 'EV', dist: 18.0, status: 'OCCUPIED', plate: 'KA-03-EV-9999', ticket: 'TKT-DEMO-03' },
+            { code: 'EV-02', zone: 'Zone EV', type: 'EV', dist: 20.5, status: 'AVAILABLE', plate: null },
+            { code: 'EV-03', zone: 'Zone EV', type: 'EV', dist: 23.0, status: 'AVAILABLE', plate: null },
+            { code: 'EV-04', zone: 'Zone EV', type: 'EV', dist: 25.5, status: 'AVAILABLE', plate: null },
+        ];
+        const RATES = { REGULAR: 20, CAR: 20, EV: 30, ACCESSIBLE: 15, MOTORCYCLE: 10, VIP: 50 };
+        const KEY = 'smart_ai_parking_pages_v1';
+        let slots = JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(BASE_SLOTS);
+
+        function save() { localStorage.setItem(KEY, JSON.stringify(slots)); }
+
+        function render() {
+            const avail = slots.filter(s => s.status === 'AVAILABLE').length;
+            const occ = slots.filter(s => s.status === 'OCCUPIED').length;
+            const res = slots.filter(s => s.status === 'RESERVED').length;
+            const pct = Math.round(((occ + res) / slots.length) * 100);
+
+            document.getElementById('statAvail').textContent = avail;
+            document.getElementById('statOcc').textContent = occ;
+            document.getElementById('statPct').textContent = pct + '%';
+            document.getElementById('statBar').style.width = pct + '%';
+            document.getElementById('navFree').textContent = avail;
+
+            const zMap = { 'Zone A': 'zA_avail', 'Zone B': 'zB_avail', 'Zone C': 'zC_avail', 'Zone EV': 'zEV_avail' };
+            Object.entries(zMap).forEach(([zn, id]) => {
+                const zs = slots.filter(s => s.zone === zn);
+                const za = zs.filter(s => s.status === 'AVAILABLE').length;
+                document.getElementById(id).textContent = `${za}/${zs.length} free`;
+            });
+
+            const grid = document.getElementById('bayGrid');
+            grid.innerHTML = slots.map((s, idx) => {
+                const cls = s.status === 'OCCUPIED' ? 'bay-occupied' : s.status === 'RESERVED' ? 'bay-reserved' : s.status === 'MAINTENANCE' ? 'bay-maint' : 'bay-available';
+                const tc = s.status === 'OCCUPIED' ? 'text-danger' : s.status === 'RESERVED' ? 'text-primary' : s.status === 'MAINTENANCE' ? 'text-warning' : 'text-success';
+                return `<div class="col-4 col-sm-3 col-md-2"><div class="bay-tile ${cls}" onclick="toggleBay(${idx})"><div class="fw-semibold font-mono fs-8 text-white">${s.code}</div><div class="fs-8 ${tc} text-truncate">${s.plate || s.status.slice(0,5)}</div></div></div>`;
+            }).join('');
+
+            const tbody = document.getElementById('activeTable');
+            const active = slots.filter(s => s.status === 'OCCUPIED');
+            tbody.innerHTML = active.length ? active.map(s => `
+                <tr>
+                    <td class="font-mono text-info">${s.ticket || 'TKT-' + s.code}</td>
+                    <td><span class="badge bg-secondary font-mono">${s.code}</span></td>
+                    <td class="font-mono">${s.plate}</td>
+                    <td>${s.type}</td>
+                    <td><button class="btn btn-outline-danger btn-sm py-0 px-2 fs-8" onclick="checkoutBay('${s.code}')">Check Out</button></td>
+                </tr>
+            `).join('') : '<tr><td colspan="5" class="text-center text-secondary py-3">No active parked vehicles</td></tr>';
+        }
+
+        window.toggleBay = function(i) {
+            const s = slots[i];
+            if (s.status === 'AVAILABLE') {
+                s.status = 'OCCUPIED'; s.plate = 'WALKIN-' + s.code; s.ticket = 'TKT-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            } else {
+                s.status = 'AVAILABLE'; s.plate = null; s.ticket = null;
+            }
+            save(); render();
+        };
+
+        window.checkoutBay = function(code) {
+            const s = slots.find(x => x.code === code);
+            if (!s) return;
+            const fee = RATES[s.type] || 20;
+            const banner = document.getElementById('exitBanner');
+            banner.textContent = `Bay ${s.code} (${s.plate}) checked out. Fee collected: ₹${fee}.00`;
+            banner.classList.remove('d-none');
+            s.status = 'AVAILABLE'; s.plate = null; s.ticket = null;
+            save(); render();
+        };
+
+        document.getElementById('bookForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const plate = document.getElementById('bookPlate').value.trim().toUpperCase();
+            const vtype = document.getElementById('bookType').value;
+            const avail = slots.filter(s => s.status === 'AVAILABLE');
+            if (!avail.length) return alert('No bays available');
+
+            const maxD = Math.max(...avail.map(s => s.dist));
+            const scored = avail.map(s => {
+                let pen = 0;
+                if (s.type === 'ACCESSIBLE' && vtype !== 'ACCESSIBLE') pen += 500;
+                if (s.type === 'EV' && vtype !== 'EV') pen += 120;
+                if (vtype === 'EV' && s.type !== 'EV') pen += 120;
+                if (s.type === 'MOTORCYCLE' && vtype !== 'MOTORCYCLE') pen += 300;
+                const zAll = slots.filter(x => x.zone === s.zone);
+                const cong = (zAll.filter(x => x.status !== 'AVAILABLE').length / zAll.length) * 100;
+                const score = 0.45 * (s.dist / maxD * 100) + 0.35 * cong + 0.20 * pen;
+                return { s, score };
+            }).sort((a, b) => a.score - b.score);
+
+            const best = scored[0].s;
+            const tkt = 'TKT-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            best.status = 'OCCUPIED'; best.plate = plate; best.ticket = tkt;
+            save(); render();
+
+            document.getElementById('passBay').textContent = `${best.code} (${best.zone})`;
+            document.getElementById('passTicket').textContent = tkt;
+            document.getElementById('passReason').textContent = `Assigned ${best.code} (${best.dist}m from entrance, Score ${scored[0].score.toFixed(1)}) for ${plate}.`;
+            document.getElementById('passCard').classList.remove('d-none');
+            e.target.reset();
+        });
+
+        document.getElementById('btnResetDemo').addEventListener('click', () => {
+            slots = structuredClone(BASE_SLOTS);
+            save(); render();
+        });
+
+        render();
+    </script>
+</body>
+</html>
