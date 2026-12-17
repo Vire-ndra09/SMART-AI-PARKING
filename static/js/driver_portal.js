@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const STORAGE_KEY = 'parkgrid_active_ticket';
     let currentTicket = null;
 
     async function updateKioskCounters() {
@@ -11,6 +12,65 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) {
             console.error('Kiosk stats error:', e);
+        }
+    }
+
+    async function loadActiveParkedVehicles() {
+        const tbody = document.getElementById('activeParkedTableBody');
+        if (!tbody) return;
+
+        try {
+            const res = await fetch('/api/allocation/logs?status=ACTIVE&limit=20');
+            const data = await res.json();
+            if (data.status !== 'success') return;
+
+            if (data.logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-slate-400 py-3">No active parked vehicles</td></tr>';
+                // Clear stale localStorage ticket if DB has none
+                localStorage.removeItem(STORAGE_KEY);
+                return;
+            }
+
+            tbody.innerHTML = data.logs.map(log => `
+                <tr>
+                    <td class="font-mono text-info">${log.ticket_number}</td>
+                    <td><span class="badge bg-slate-800 text-white font-mono">${log.slot_code}</span></td>
+                    <td class="font-mono text-white">${log.vehicle_plate}</td>
+                    <td class="text-slate-300">${log.driver_name || 'Guest'}</td>
+                    <td>
+                        <button class="btn btn-outline-primary btn-sm py-0 px-2 fs-8 btn-select-checkout" data-ticket="${log.ticket_number}">
+                            Select
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            tbody.querySelectorAll('.btn-select-checkout').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ticket = btn.getAttribute('data-ticket');
+                    document.getElementById('checkoutLookupKey').value = ticket;
+                    lookupBill();
+                });
+            });
+
+            // Restore saved pass if still active in DB
+            const savedRaw = localStorage.getItem(STORAGE_KEY);
+            if (savedRaw) {
+                try {
+                    const saved = JSON.parse(savedRaw);
+                    const stillActive = data.logs.some(l => l.ticket_number === saved.ticket_number);
+                    if (stillActive) {
+                        currentTicket = saved;
+                        displayDigitalPass(saved);
+                    } else {
+                        localStorage.removeItem(STORAGE_KEY);
+                    }
+                } catch (_) {
+                    localStorage.removeItem(STORAGE_KEY);
+                }
+            }
+        } catch (e) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-3">Error loading active vehicles</td></tr>';
         }
     }
 
@@ -31,6 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (driverForm) {
         driverForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const errBox = document.getElementById('driverBookingError');
+            if (errBox) errBox.classList.add('d-none');
+
             const plate = document.getElementById('driverPlate').value.trim().toUpperCase();
             const name = document.getElementById('driverName').value.trim() || 'Guest Driver';
             const selectedCat = document.querySelector('input[name="vehicleCategory"]:checked').value;
@@ -43,8 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const btn = document.getElementById('btnRequestSlotDriver');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Optimizing Space Allocation...';
-            btn.classList.add('disabled');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Allocating...';
+            btn.disabled = true;
 
             try {
                 const res = await fetch('/api/allocation/request', {
@@ -62,22 +125,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (data.status === 'success') {
                     currentTicket = data.data;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentTicket));
                     displayDigitalPass(currentTicket);
 
                     if (window.showToast) {
-                        window.showToast(`Allocated Bay ${currentTicket.slot.slot_code}! Digital pass generated.`);
+                        window.showToast(`Allocated Bay ${currentTicket.slot.slot_code} to ${plate}`);
                     }
                     if (window.syncNavbarStats) window.syncNavbarStats();
                     updateKioskCounters();
+                    loadActiveParkedVehicles();
                     document.getElementById('tabPass-tab').click();
-                } else if (window.showToast) {
-                    window.showToast(data.message || 'No space available', 'error');
+                } else {
+                    if (errBox) {
+                        errBox.textContent = data.message || 'Allocation failed';
+                        errBox.classList.remove('d-none');
+                    }
+                    if (window.showToast) window.showToast(data.message || 'No space available', 'error');
                 }
             } catch (err) {
                 if (window.showToast) window.showToast('Allocation request failed', 'error');
             } finally {
-                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Find &amp; Allocate Best Parking Bay</span>';
-                btn.classList.remove('disabled');
+                btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Allocate Parking Bay';
+                btn.disabled = false;
             }
         });
     }
@@ -99,17 +168,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         for (let r = 0; r < 9; r++) {
             for (let c = 0; c < 9; c++) {
-                const inTopLeft = r < 3 && c < 3;
-                const inTopRight = r < 3 && c > 5;
-                const inBottomLeft = r > 5 && c < 3;
-                if (inTopLeft || inTopRight || inBottomLeft) continue;
-
+                if ((r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3)) continue;
                 hash ^= (r * 31 + c * 17);
                 hash = Math.imul(hash, 16777619);
                 if ((hash >>> 0) % 2 === 0) {
-                    const x = 10 + c * 9;
-                    const y = 10 + r * 9;
-                    rects.push(`<rect x="${x}" y="${y}" width="7" height="7" fill="#000000"/>`);
+                    rects.push(`<rect x="${10 + c * 9}" y="${10 + r * 9}" width="7" height="7" fill="#000000"/>`);
                 }
             }
         }
@@ -148,23 +211,23 @@ document.addEventListener('DOMContentLoaded', () => {
         guidanceContainer.innerHTML = `
             <div class="mb-3 position-relative ps-3">
                 <span class="position-absolute top-0 start-0 translate-middle-x p-1 bg-primary rounded-circle"></span>
-                <strong class="text-white">Step 1: Enter Main Inflow Barrier</strong>
-                <p class="fs-8 text-slate-400 mb-0">Proceed through Entrance Gate on West perimeter. Barrier opens via AI recognition.</p>
+                <strong class="text-white">Step 1: Enter Main Gate</strong>
+                <p class="fs-8 text-slate-400 mb-0">Proceed through West Entrance Barrier.</p>
             </div>
             <div class="mb-3 position-relative ps-3">
                 <span class="position-absolute top-0 start-0 translate-middle-x p-1 bg-info rounded-circle"></span>
-                <strong class="text-white">Step 2: Follow Yellow Drive Lane</strong>
-                <p class="fs-8 text-slate-400 mb-0">Drive straight along Central Aisle for approximately ${Math.max(5, Math.round(dist * 0.7))} meters.</p>
+                <strong class="text-white">Step 2: Central Drive Aisle</strong>
+                <p class="fs-8 text-slate-400 mb-0">Continue straight for ~${Math.max(5, Math.round(dist * 0.7))} meters.</p>
             </div>
             <div class="mb-3 position-relative ps-3">
                 <span class="position-absolute top-0 start-0 translate-middle-x p-1 bg-warning rounded-circle"></span>
                 <strong class="text-white">Step 3: Turn ${directionTurn} into ${slot.zone}</strong>
-                <p class="fs-8 text-slate-400 mb-0">Follow overhead LED guidance signage displaying <code>[${slot.slot_code}]</code>.</p>
+                <p class="fs-8 text-slate-400 mb-0">Follow bay signage to <code>${slot.slot_code}</code>.</p>
             </div>
             <div class="position-relative ps-3">
                 <span class="position-absolute top-0 start-0 translate-middle-x p-1 bg-success rounded-circle"></span>
                 <strong class="text-success">Step 4: Park in Bay ${slot.slot_code}</strong>
-                <p class="fs-8 text-slate-400 mb-0">Bay is reserved for ${slot.current_vehicle_plate}. Pull forward to wheel stopper.</p>
+                <p class="fs-8 text-slate-400 mb-0">Reserved for ${slot.current_vehicle_plate}.</p>
             </div>
         `;
 
@@ -225,8 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = document.getElementById('checkoutLookupKey').value.trim();
             if (!key) return;
 
-            btnPayAndRelease.classList.add('disabled');
-            btnPayAndRelease.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing Payment...';
+            btnPayAndRelease.disabled = true;
+            btnPayAndRelease.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Processing...';
 
             try {
                 const res = await fetch('/api/allocation/release', {
@@ -240,27 +303,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById('checkoutInvoiceCard').classList.add('d-none');
                     const notice = document.getElementById('checkoutSuccessNotice');
                     notice.classList.remove('d-none');
-                    document.getElementById('checkoutSuccessMsg').textContent = `${d.message} Exit barrier opened. Have a safe journey!`;
+                    document.getElementById('checkoutSuccessMsg').textContent = d.message;
 
                     document.getElementById('ticketContainer').classList.add('d-none');
                     document.getElementById('noPassPrompt').classList.remove('d-none');
+                    localStorage.removeItem(STORAGE_KEY);
                     currentTicket = null;
 
-                    if (window.showToast) window.showToast('Payment processed & slot released!');
+                    if (window.showToast) window.showToast('Payment processed & bay released');
                     if (window.syncNavbarStats) window.syncNavbarStats();
                     updateKioskCounters();
+                    loadActiveParkedVehicles();
                 } else if (window.showToast) {
                     window.showToast(d.message || 'Checkout failed', 'error');
                 }
             } catch (err) {
                 if (window.showToast) window.showToast('Checkout error', 'error');
             } finally {
-                btnPayAndRelease.classList.remove('disabled');
-                btnPayAndRelease.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Confirm Payment &amp; Open Exit Barrier</span>';
+                btnPayAndRelease.disabled = false;
+                btnPayAndRelease.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> Confirm Payment &amp; Release Bay';
             }
         });
     }
 
     updateKioskCounters();
+    loadActiveParkedVehicles();
     setInterval(updateKioskCounters, 10000);
 });

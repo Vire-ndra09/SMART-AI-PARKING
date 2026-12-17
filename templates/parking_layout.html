@@ -3,24 +3,21 @@
 {% block title %}Parking Layout & Slot Management{% endblock %}
 
 {% block content %}
-<div class="row align-items-center mb-4 g-3">
-    <div class="col-md-7">
-        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
-            <span>Parking Layout &amp; Slot Guidance Grid</span>
-            <span class="badge bg-success fs-8">MODULE 3</span>
-        </h2>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-semibold mb-1 text-white">Parking Lot Map &amp; Bays</h3>
         <p class="text-slate-400 mb-0 fs-7">
-            Interactive digital twin of parking bays, zone topologies, vehicle spatial coordinates, and live occupancy telemetry.
+            Click any bay on the floorplan or table below to inspect or update its status.
         </p>
     </div>
-    <div class="col-md-5 text-md-end d-flex justify-content-md-end gap-2 flex-wrap">
-        <button id="btnReloadLayout" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2 px-3">
+    <div class="d-flex gap-2 flex-wrap">
+        <button id="btnReloadLayout" class="btn btn-outline-secondary text-light btn-sm d-flex align-items-center gap-2 px-3">
             <i class="fa-solid fa-arrows-rotate"></i>
-            <span>Refresh State</span>
+            <span>Refresh</span>
         </button>
         <button id="btnTriggerScan" class="btn btn-primary btn-sm d-flex align-items-center gap-2 px-3">
             <i class="fa-solid fa-camera"></i>
-            <span>Scan with Camera AI</span>
+            <span>Sync from Camera</span>
         </button>
     </div>
 </div>

@@ -3,20 +3,17 @@
 {% block title %}AI Vehicle Detection{% endblock %}
 
 {% block content %}
-<div class="row align-items-center mb-4 g-3">
-    <div class="col-md-7">
-        <h2 class="fw-bold mb-1 d-flex align-items-center gap-2">
-            <span>AI Computer Vision Engine</span>
-            <span class="badge bg-danger fs-8">YOLOv8 + OpenCV</span>
-        </h2>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-semibold mb-1 text-white">Camera Vehicle Detection</h3>
         <p class="text-slate-400 mb-0 fs-7">
-            Deep-learning vehicle detection, spatial Intersection-over-Union (IoU) mapping, and automated bay occupancy classification.
+            Detect vehicles from parking lot images or CCTV feeds and map bay occupancy.
         </p>
     </div>
-    <div class="col-md-5 text-md-end">
-        <div id="cvModelStatusBadge" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-slate-800 border border-slate-700 fs-8 font-mono">
-            <span class="status-pulse-dot bg-success"></span>
-            <span>Model: <strong class="text-info">Checking...</strong></span>
+    <div>
+        <div id="cvModelStatusBadge" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded panel-subcard fs-8 font-mono">
+            <span class="status-dot status-dot-live"></span>
+            <span>Detector: <strong class="text-info">Checking...</strong></span>
         </div>
     </div>
 </div>

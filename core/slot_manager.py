@@ -158,16 +158,52 @@ class SlotManager:
         if status not in ['AVAILABLE', 'OCCUPIED', 'RESERVED', 'MAINTENANCE']:
             return None, 'Invalid status. Must be AVAILABLE, OCCUPIED, RESERVED, or MAINTENANCE'
 
+        now = datetime.now(timezone.utc)
         slot.status = status
-        slot.last_status_change = datetime.now(timezone.utc)
+        slot.last_status_change = now
+
         if status == 'AVAILABLE':
+            # Close any active allocation log tied to this slot
+            active_logs = AllocationLog.query.filter_by(slot_id=slot.id, status='ACTIVE').all()
+            for log in active_logs:
+                entry_t = log.entry_time if log.entry_time.tzinfo else log.entry_time.replace(tzinfo=timezone.utc)
+                mins = max(1, int((now - entry_t).total_seconds()) // 60)
+                log.exit_time = now
+                log.duration_minutes = mins
+                log.fee_amount = round(max(1.0, mins / 60.0) * 20.0, 2)
+                log.status = 'COMPLETED'
             slot.current_vehicle_plate = None
             slot.current_vehicle_type = None
         else:
-            if vehicle_plate is not None:
-                slot.current_vehicle_plate = vehicle_plate.strip().upper() if vehicle_plate else None
-            if vehicle_type is not None:
-                slot.current_vehicle_type = vehicle_type.strip().upper() if vehicle_type else None
+            clean_plate = vehicle_plate.strip().upper() if vehicle_plate else None
+            clean_type = (vehicle_type.strip().upper() if vehicle_type else None) or 'CAR'
+            if clean_plate is not None:
+                slot.current_vehicle_plate = clean_plate
+            elif status == 'OCCUPIED' and not slot.current_vehicle_plate:
+                slot.current_vehicle_plate = f'WALKIN-{slot.slot_code}'
+
+            slot.current_vehicle_type = clean_type
+
+            if status == 'OCCUPIED':
+                plate_to_log = slot.current_vehicle_plate or f'WALKIN-{slot.slot_code}'
+                existing_active = AllocationLog.query.filter_by(slot_id=slot.id, status='ACTIVE').first()
+                if existing_active:
+                    existing_active.vehicle_plate = plate_to_log
+                    existing_active.vehicle_type = clean_type
+                else:
+                    import uuid
+                    db.session.add(AllocationLog(
+                        ticket_number=f"TKT-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}",
+                        slot_id=slot.id,
+                        slot_code=slot.slot_code,
+                        vehicle_plate=plate_to_log,
+                        vehicle_type=clean_type,
+                        driver_name='Manual Entry',
+                        entry_time=now,
+                        status='ACTIVE',
+                        allocation_score=0.0,
+                        allocation_reason=f'Manually assigned to {slot.slot_code} by operator.',
+                    ))
 
         db.session.commit()
         return slot, 'Updated successfully'

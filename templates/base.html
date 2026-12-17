@@ -1,28 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Smart Public Parking AI{% endblock %} - CV Guidance & Space Allocation</title>
+    <title>{% block title %}Dashboard{% endblock %} &middot; ParkGrid Operations</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-slate-900 text-slate-100 min-vh-100 d-flex flex-column">
+<body class="min-vh-100 d-flex flex-column">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark-glass sticky-top border-bottom border-slate-800 py-2">
+    <nav class="navbar navbar-expand-lg navbar-dark ops-navbar sticky-top py-2">
         <div class="container-fluid px-lg-4">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('admin_dashboard') }}">
-                <div class="brand-icon-wrapper">
-                    <i class="fa-solid fa-square-parking text-primary fs-3"></i>
-                </div>
-                <div>
-                    <span class="brand-title fw-bold text-white tracking-wide">SMART<span class="text-primary">PARK</span> AI</span>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-2 d-none d-sm-inline-block font-mono fs-8">v2.4 CV-CORE</span>
-                </div>
+            <a class="navbar-brand d-flex align-items-center gap-2 me-4" href="{{ url_for('admin_dashboard') }}">
+                <span class="d-inline-flex align-items-center justify-content-center rounded bg-primary text-white" style="width: 30px; height: 30px;">
+                    <i class="fa-solid fa-square-parking"></i>
+                </span>
+                <span class="fw-semibold text-white fs-6">ParkGrid <span class="text-slate-400 fw-normal">Console</span></span>
             </a>
 
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
@@ -30,42 +27,39 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-pill {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
-                            <i class="fa-solid fa-chart-pie me-1"></i> Dashboard
+                        <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
+                            <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-pill {% if active_page == 'cv_detector' %}active{% endif %}" href="{{ url_for('cv_detector') }}">
-                            <i class="fa-solid fa-eye me-1"></i> AI Vehicle Detection
+                        <a class="nav-link {% if active_page == 'cv_detector' %}active{% endif %}" href="{{ url_for('cv_detector') }}">
+                            <i class="fa-solid fa-video me-1"></i> Camera Detection
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-pill {% if active_page == 'parking_layout' %}active{% endif %}" href="{{ url_for('parking_layout') }}">
-                            <i class="fa-solid fa-map-location-dot me-1"></i> Parking Layout
+                        <a class="nav-link {% if active_page == 'parking_layout' %}active{% endif %}" href="{{ url_for('parking_layout') }}">
+                            <i class="fa-solid fa-map me-1"></i> Lot Map
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-pill {% if active_page == 'allocation' %}active{% endif %}" href="{{ url_for('allocation_view') }}">
-                            <i class="fa-solid fa-brain me-1"></i> Dynamic Allocation
+                        <a class="nav-link {% if active_page == 'allocation' %}active{% endif %}" href="{{ url_for('allocation_view') }}">
+                            <i class="fa-solid fa-sliders me-1"></i> Slot Assignment
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 rounded-pill {% if active_page == 'driver' %}active{% endif %}" href="{{ url_for('driver_interface') }}">
-                            <i class="fa-solid fa-car-side me-1"></i> Driver Portal
+                        <a class="nav-link {% if active_page == 'driver' %}active{% endif %}" href="{{ url_for('driver_interface') }}">
+                            <i class="fa-solid fa-ticket me-1"></i> Driver Kiosk
                         </a>
                     </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-3">
-                    <div class="live-status-chip d-none d-md-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-dark-glass-chip border border-slate-700">
-                        <span class="status-pulse-dot bg-success"></span>
-                        <span class="fs-8 text-slate-300">Live Slots: <strong id="navAvailableSlots" class="text-success">--</strong> Avail / <span id="navTotalSlots">--</span></span>
+                    <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1 rounded panel-subcard fs-8">
+                        <span class="status-dot status-dot-live"></span>
+                        <span class="text-slate-300">Free Bays: <strong id="navAvailableSlots" class="text-white font-mono">--</strong> / <span id="navTotalSlots" class="font-mono">--</span></span>
                     </div>
-                    <span class="badge bg-dark-subtle border border-slate-700 text-info d-none d-lg-inline-flex align-items-center gap-1 font-mono">
-                        <i class="fa-solid fa-microchip"></i> YOLOv8 + OpenCV
-                    </span>
                 </div>
             </div>
         </div>
@@ -82,23 +76,17 @@
             <div class="d-flex">
                 <div class="toast-body d-flex align-items-center gap-2" id="toastMessage">
                     <i class="fa-solid fa-circle-info fs-5"></i>
-                    <span>Operation completed successfully.</span>
+                    <span>Saved.</span>
                 </div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
         </div>
     </div>
 
-    <footer class="footer border-top border-slate-800 py-3 bg-dark-glass text-center text-slate-400 fs-8">
+    <footer class="ops-footer py-3 fs-8">
         <div class="container-fluid px-lg-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <div>
-                <strong>Smart Public Parking Guidance &amp; Space Allocation System</strong> &bull; AI/CV Intelligent Transportation
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <span><i class="fa-brands fa-python text-warning me-1"></i> Python / Flask</span>
-                <span><i class="fa-solid fa-brain text-danger me-1"></i> Ultralytics YOLOv8</span>
-                <span><i class="fa-solid fa-database text-info me-1"></i> SQLite</span>
-            </div>
+            <div>Smart Public Parking Guidance &amp; Space Allocation System</div>
+            <div class="text-slate-500">Flask &bull; SQLite &bull; OpenCV / YOLOv8</div>
         </div>
     </footer>
 
