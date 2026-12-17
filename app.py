@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template
 from config import Config
 from models.database import db
 from core.slot_manager import SlotManager
@@ -31,8 +31,9 @@ def create_app():
             print(f'[Warning] Sample media generation: {e}')
 
     @app.route('/')
-    def index():
-        return redirect(url_for('admin_dashboard'))
+    def website_home():
+        """Public Website Landing Page for SMART AI PARKING"""
+        return render_template('website.html', active_page='home')
 
     @app.route('/dashboard')
     def admin_dashboard():
