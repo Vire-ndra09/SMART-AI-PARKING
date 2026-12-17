@@ -72,19 +72,24 @@ class CVEvaluationEngine:
                 print(f"[CV Engine] YOLO inference exception: {e}. Executing OpenCV fallback.")
 
         # OpenCV Computer Vision fallback:
-        # Use small-kernel Canny edges + gentle closing so adjacent bays do not merge,
-        # and verify interior texture/contrast so empty painted bay outlines are not misclassified.
+        # Combine edge contours with foreground fill verification so real vehicles are detected
+        # while thin painted bay lines, road arrows, and empty bays are ignored.
         gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
         blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-        edges = cv2.Canny(blurred, 60, 160)
+        edges = cv2.Canny(blurred, 45, 135)
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
         closed = cv2.dilate(edges, kernel, iterations=1)
+
+        # Estimate dominant road/asphalt background color dynamically via median
+        bg_color = np.median(image_bgr.reshape(-1, 3), axis=0).astype(np.int16)
+        color_diff = np.max(np.abs(image_bgr.astype(np.int16) - bg_color), axis=2)
+        fg_mask = (color_diff > 16).astype(np.uint8)
 
         contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         h_img, w_img = image_bgr.shape[:2]
         img_area = float(w_img * h_img)
         min_area = img_area * 0.003
-        max_area = img_area * 0.06
+        max_area = img_area * 0.05
 
         for cnt in contours:
             x, y, w, h = cv2.boundingRect(cnt)
@@ -93,25 +98,26 @@ class CVEvaluationEngine:
                 continue
 
             aspect_ratio = float(w) / float(h) if h > 0 else 0.0
-            if not (0.35 <= aspect_ratio <= 2.8):
+            if not (0.35 <= aspect_ratio <= 2.4):
                 continue
 
-            # Check interior 60% region to distinguish real vehicles from empty painted bay lines
-            ix1 = x + int(w * 0.2)
-            iy1 = y + int(h * 0.2)
-            ix2 = max(ix1 + 1, x + int(w * 0.8))
-            iy2 = max(iy1 + 1, y + int(h * 0.8))
-            interior_gray = gray[iy1:iy2, ix1:ix2]
-            interior_edges = edges[iy1:iy2, ix1:ix2]
-            if interior_gray.size == 0:
+            # Check interior 50% core region: a real vehicle fills its center;
+            # empty painted bays and thin lane arrows do not.
+            cx1 = x + int(w * 0.25)
+            cy1 = y + int(h * 0.25)
+            cx2 = max(cx1 + 1, x + int(w * 0.75))
+            cy2 = max(cy1 + 1, y + int(h * 0.75))
+            core_fg = fg_mask[cy1:cy2, cx1:cx2]
+            if core_fg.size == 0:
                 continue
 
-            interior_std = float(np.std(interior_gray))
-            interior_edge_density = float(np.count_nonzero(interior_edges)) / float(interior_edges.size)
-            if interior_std < 14.0 and interior_edge_density < 0.02:
+            core_fill_ratio = float(np.count_nonzero(core_fg)) / float(core_fg.size)
+            if core_fill_ratio < 0.45:
                 continue
 
-            conf = min(0.95, max(0.58, 0.50 + interior_edge_density * 3.5 + min(0.25, interior_std / 120.0)))
+            roi_edges = edges[y:y + h, x:x + w]
+            edge_density = float(np.count_nonzero(roi_edges)) / box_area
+            conf = min(0.95, max(0.62, 0.55 + core_fill_ratio * 0.28 + min(0.12, edge_density * 1.5)))
             if conf < threshold:
                 continue
 
